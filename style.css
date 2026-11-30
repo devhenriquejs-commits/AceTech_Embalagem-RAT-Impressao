@@ -107,7 +107,12 @@ body.dark .btn-outline { background: #1e293b; color: #f8fafc; border-color: #334
 .check-btn.checked { background: #0f172a; color: #ffffff; }
 .active-row { background: #eff6ff; }
 .mono { font-family: monospace; }
-.temp-label { background: #f8fafc; font-size: 9px; font-weight: 700; text-align: center; }
+.temp-split { display: grid; grid-template-columns: 68% 32%; align-items: stretch; }
+.temp-label {
+  background: #f8fafc; font-size: 8.5px; font-weight: 700; text-align: center;
+  border-right: 1px solid #0f172a; padding: 3px 4px; white-space: nowrap;
+  display: flex; align-items: center; justify-content: center;
+}
 .tempo-sub { background: #f1f5f9; font-size: 9.5px; font-weight: 700; text-align: center; }
 .motivo-cell { font-size: 9.5px; font-weight: 500; padding: 2px 5px !important; }
 .credit-bar {
