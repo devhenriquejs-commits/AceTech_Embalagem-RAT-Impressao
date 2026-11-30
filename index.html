@@ -1,102 +1,260 @@
-@import "tailwindcss";
-@custom-variant dark (&:where(.dark, .dark *));
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AceTech Embalagens — RAT Impressora (FR-094)</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+</head>
+<body>
+  <!-- Painel de Entrada -->
+  <div id="intro-overlay" class="intro-overlay no-print" role="dialog" aria-modal="true">
+    <canvas id="intro-canvas" class="intro-canvas"></canvas>
+    <div class="intro-scrim"></div>
+    <div class="intro-content">
+      <div class="intro-emblem" aria-hidden="true">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#f4c95d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="6 9 6 2 18 2 18 9"></polyline>
+          <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+          <rect x="6" y="14" width="12" height="8"></rect>
+        </svg>
+      </div>
+      <h1 class="intro-title">
+        Relatório de Acompanhamento Técnico/Operacional
+        <span>IMPRESSORA</span>
+      </h1>
+      <div class="intro-divider"></div>
+      <p class="intro-subtitle">Desenvolvido por Henrique Pereira Lima</p>
+      <div class="intro-action">
+        <button type="button" class="intro-enter-btn" onclick="enterApp()">ENTRAR</button>
+      </div>
+    </div>
+  </div>
 
-@layer base {
-  body {
-    font-family: 'Public Sans', Arial, Helvetica, sans-serif;
-    -webkit-font-smoothing: antialiased;
-  }
+  <input type="file" id="import-file-input" accept=".json,.pdf,.html,.htm,.csv,.txt" style="display:none" />
 
-  h1, h2, h3, .font-display {
-    font-family: 'Plus Jakarta Sans', Arial, Helvetica, sans-serif;
-  }
+  <!-- Barra Superior -->
+  <header class="toolbar no-print">
+    <div class="brand-lockup" onclick="showIntro()" title="Voltar à tela inicial" style="cursor:pointer;">
+      <svg width="30" height="24" viewBox="0 0 48 38" fill="none" aria-hidden="true">
+        <path d="M3 31C11.5 18 19 8.5 27.5 4L44 31H32.5L26.5 19.5L15 31H3Z" fill="#B91C1C"></path>
+        <path d="M2 33.5C14 29.5 28 29.5 46 33.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path>
+      </svg>
+      <div>
+        <strong>ACETECH EMBALAGENS</strong>
+        <span id="toolbar-summary">RAT Impressora · FR-094 Rev.00</span>
+      </div>
+    </div>
 
-  .font-mono-num {
-    font-family: 'JetBrains Mono', monospace;
-    font-variant-numeric: tabular-nums;
-  }
-}
+    <div class="toolbar-actions">
+      <button type="button" class="btn btn-blue" onclick="triggerImportFile()">Importar Controle de Processo</button>
+      <button type="button" id="edit-toggle-btn" class="btn btn-outline" onclick="toggleEditMode()">Concluir Alterações</button>
+      <button type="button" class="btn" onclick="exportRatPdf()">Exportar PDF</button>
+      <button type="button" class="btn btn-outline" onclick="printRatSheet()">Imprimir</button>
+      <button type="button" id="theme-btn" class="btn btn-outline" onclick="toggleDarkMode()">Modo Noturno</button>
+      <button type="button" class="btn btn-outline" onclick="requestClearAll()">Limpar</button>
+    </div>
+  </header>
 
-/* FR-094 Document Table Fidelity */
-.rat-table {
-  width: 100%;
-  border-collapse: collapse;
-  table-layout: fixed;
-}
+  <div id="confirm-clear-bar" class="confirm-bar no-print" style="display:none;">
+    <span>Deseja limpar todos os campos do relatório FR-094?</span>
+    <div class="confirm-bar-actions">
+      <button type="button" class="btn btn-outline" onclick="cancelClearAll()">Cancelar</button>
+      <button type="button" class="btn btn-danger" onclick="confirmClearAll()">Confirmar Limpeza</button>
+    </div>
+  </div>
 
-.rat-table th,
-.rat-table td {
-  border: 1px solid #0f172a;
-  overflow: hidden;
-}
+  <!-- Área Principal -->
+  <main class="layout print-workspace">
+    <!-- Folha FR-094 -->
+    <section class="sheet-wrap">
+      <div class="sheet rat-sheet-container">
+        <datalist id="drying-options-list"></datalist>
+        <datalist id="motivo-codes-list"></datalist>
 
-.rat-input {
-  width: 100%;
-  background: transparent;
-  border: none;
-  outline: none;
-  color: #0f172a;
-  font-size: 11px;
-  padding: 2px 4px;
-}
+        <table class="rat-table">
+          <colgroup>
+            <col style="width:4.5%" />
+            <col style="width:13.5%" />
+            <col style="width:11.5%" />
+            <col style="width:10%" />
+            <col style="width:8.5%" />
+            <col style="width:7.5%" />
+            <col style="width:7%" />
+            <col style="width:6.5%" />
+            <col style="width:13%" />
+            <col style="width:9%" />
+            <col style="width:9%" />
+          </colgroup>
+          <tbody>
+            <tr>
+              <td colspan="2" class="cell-center cell-logo">
+                <div class="sheet-logo">
+                  <svg width="28" height="22" viewBox="0 0 48 38" fill="none" aria-hidden="true">
+                    <path d="M3 31C11.5 18 19 8.5 27.5 4L44 31H32.5L26.5 19.5L15 31H3Z" fill="#B91C1C"></path>
+                    <path d="M2 33.5C14 29.5 28 29.5 46 33.5" stroke="#0F172A" stroke-width="1.8" stroke-linecap="round"></path>
+                  </svg>
+                  <div>
+                    <div class="logo-name">ACETECH</div>
+                    <div class="logo-sub">EMBALAGENS</div>
+                  </div>
+                </div>
+              </td>
+              <td colspan="7" class="cell-center">
+                <h2 class="rat-doc-title">RELATÓRIO DE ACOMPANHAMENTO TÉCNICO/OPERACIONAL</h2>
+              </td>
+              <td colspan="2" class="cell-center cell-rev">
+                <div>FR - 094</div>
+                <div>Rev.00</div>
+              </td>
+            </tr>
 
-.rat-input:focus {
-  background: #eff6ff;
-}
+            <tr>
+              <td colspan="7" class="meta-cell">
+                <div class="field-inline"><span>CLIENTE:</span><input id="f-cliente" oninput="updateHeaderField('cliente', this.value)" /></div>
+              </td>
+              <td colspan="4" class="meta-cell">
+                <div class="field-inline"><span>DATA:</span><input id="f-data" class="mono" oninput="updateHeaderField('data', this.value)" /></div>
+              </td>
+            </tr>
 
-.rat-input:read-only {
-  cursor: default;
-}
+            <tr>
+              <td colspan="7" class="meta-cell">
+                <div class="field-inline"><span>PRODUTO:</span><input id="f-produto" oninput="updateHeaderField('produto', this.value)" /></div>
+              </td>
+              <td colspan="4" class="meta-cell">
+                <div class="field-inline"><span>OP:</span><input id="f-op" class="mono" oninput="updateHeaderField('op', this.value)" /></div>
+              </td>
+            </tr>
 
-.rat-input:read-only:focus {
-  background: transparent;
-}
+            <tr><td colspan="11" class="banner-cell">CONDIÇÕES AMBIENTAIS</td></tr>
+            <tr>
+              <td colspan="3" class="meta-cell">
+                <div class="field-inline"><span>HORA:</span><input id="f-hora" class="mono" oninput="updateCondField('hora', this.value)" /></div>
+              </td>
+              <td colspan="4" class="meta-cell">
+                <div class="field-inline"><span>UMIDADE RELATIVA (%):</span><input id="f-umidade" class="mono" oninput="updateCondField('umidadeRelativa', this.value)" /></div>
+              </td>
+              <td colspan="4" class="meta-cell">
+                <div class="field-inline"><span>TEMPERATURA (°C):</span><input id="f-temp-amb" class="mono" oninput="updateCondField('temperatura', this.value)" /></div>
+              </td>
+            </tr>
 
-@media print {
-  @page {
-    size: 297mm 210mm;
-    margin: 0;
-  }
+            <tr><td colspan="11" class="banner-cell">PROCESSO</td></tr>
+            <tr>
+              <td colspan="6" class="meta-cell">
+                <div class="field-inline"><span>ESTRUTURA EMBALAGEM:</span><input id="f-estrutura" oninput="updateProcField('estruturaEmbalagem', this.value)" /></div>
+              </td>
+              <td colspan="5" class="meta-cell">
+                <div class="field-inline"><span>VEL. MÁQUINA (M/MIN):</span><input id="f-vel" class="mono" oninput="updateProcField('velMaquina', this.value)" /></div>
+              </td>
+            </tr>
+            <tr>
+              <td colspan="4" class="meta-cell">
+                <div class="field-inline"><span>IMPRESSORA Nº:</span><input id="f-impressora" oninput="updateProcField('impressoraNo', this.value)" /></div>
+              </td>
+              <td colspan="4" class="meta-cell">
+                <div class="field-inline"><span>ADESIVO:</span><input id="f-adesivo" oninput="updateProcField('adesivo', this.value)" /></div>
+              </td>
+              <td colspan="3" class="meta-cell">
+                <div class="field-inline"><span>GRAMATURA (g/m²):</span><input id="f-gramatura" class="mono" oninput="updateProcField('gramatura', this.value)" /></div>
+              </td>
+            </tr>
+            <tr>
+              <td colspan="4" class="meta-cell">
+                <div class="field-inline"><span>SUBSTRATO:</span><input id="f-substrato" oninput="updateProcField('substrato', this.value)" /></div>
+              </td>
+              <td class="label-center">TIPO DE</td>
+              <td class="check-cell"><button type="button" id="chk-interno" class="check-btn" onclick="toggleTipoImpressao('INTERNO')"></button></td>
+              <td colspan="2" class="label-center">INTERNO</td>
+              <td class="check-cell"><button type="button" id="chk-externo" class="check-btn" onclick="toggleTipoImpressao('EXTERNO')"></button></td>
+              <td colspan="2" class="label-center">EXTERNO</td>
+            </tr>
 
-  html,
-  body {
-    width: 297mm !important;
-    height: 210mm !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    background: #ffffff !important;
-    color: #0f172a !important;
-    overflow: hidden !important;
-    -webkit-print-color-adjust: exact !important;
-    print-color-adjust: exact !important;
-  }
+            <tr class="th-row">
+              <th rowspan="2">Nº</th>
+              <th rowspan="2">COR</th>
+              <th rowspan="2">LOTE</th>
+              <th rowspan="2">VISCOSIDADE</th>
+              <th rowspan="2">SECAGEM</th>
+              <th colspan="3">ANILOX</th>
+              <th rowspan="2">FITA DUPLA FACE</th>
+              <th colspan="2">CLICHÊ</th>
+            </tr>
+            <tr class="th-row th-sub">
+              <th>Código</th>
+              <th>Linhas</th>
+              <th>BCM</th>
+              <th>Espessura</th>
+              <th>Linhas</th>
+            </tr>
+          </tbody>
+          <tbody id="station-rows"></tbody>
+          <tbody id="bottom-rows"></tbody>
+        </table>
 
-  .no-print {
-    display: none !important;
-  }
+        <div class="credit-bar">
+          <span>AceTech Embalagens · FR-094 Rev.00</span>
+          <span>Desenvolvido por Henrique Pereira Lima</span>
+        </div>
+      </div>
+    </section>
 
-  .print-workspace {
-    display: block !important;
-    width: 297mm !important;
-    max-width: none !important;
-    margin: 0 !important;
-    padding: 0 !important;
-  }
+    <!-- Painel Lateral -->
+    <aside class="panel no-print">
+      <div class="panel-head">
+        <div>
+          <div class="panel-title">Painel Técnico e Importação</div>
+          <p class="panel-desc">Controle de Processo, Edição e Exportação</p>
+        </div>
+        <button type="button" id="panel-edit-badge" class="badge-btn active" onclick="toggleEditMode()">Edição Ativa</button>
+      </div>
 
-  .rat-sheet-container {
-    width: 287mm !important;
-    height: 200mm !important;
-    margin: 5mm auto !important;
-    padding: 3mm 4mm !important;
-    border: none !important;
-    box-shadow: none !important;
-    background: #ffffff !important;
-    box-sizing: border-box !important;
-    page-break-after: avoid !important;
-    break-inside: avoid !important;
-  }
+      <div class="tab-bar">
+        <button type="button" id="tab-btn-import" class="tab-btn active" onclick="switchPanelTab('import')">Importar</button>
+        <button type="button" id="tab-btn-edit" class="tab-btn" onclick="switchPanelTab('edit')">Alterações</button>
+        <button type="button" id="tab-btn-history" class="tab-btn" onclick="switchPanelTab('history')">Histórico (<span id="hist-count">0</span>)</button>
+      </div>
 
-  .rat-input:focus {
-    background: transparent !important;
-  }
-}
+      <div id="tab-import" class="tab-pane">
+        <div id="drop-zone" class="drop-zone">
+          <div class="drop-title">Importar Controle de Processo e Inspeção</div>
+          <p class="drop-sub">Aceita JSON (Backup), PDF, HTML, CSV ou TXT gerado pela planilha de inspeção.</p>
+          <button type="button" class="btn btn-blue" style="width:100%;" onclick="triggerImportFile()">Selecionar Arquivo para Importar</button>
+          <button type="button" class="btn btn-outline" style="width:100%;margin-top:6px;" onclick="loadSampleImport()">Testar com Exemplo de Controle de Processo</button>
+        </div>
+        <div id="import-error-box" class="error-box" style="display:none;"></div>
+        <div id="import-summary-box" class="summary-box"></div>
+      </div>
+
+      <div id="tab-edit" class="tab-pane" style="display:none;">
+        <div id="readonly-notice" class="notice-box" style="display:none;">
+          Modo somente leitura. Clique em <button type="button" class="link-btn" onclick="toggleEditMode()">Fazer Alterações</button> para editar.
+        </div>
+        <div class="section-row">
+          <span class="mini-label">Estação Ativa (01 a 10)</span>
+          <button type="button" class="link-danger" onclick="clearActiveStation()">Limpar Estação</button>
+        </div>
+        <div id="station-selector" class="st-grid"></div>
+        <div id="station-quick-form" class="quick-form"></div>
+        <div class="tempo-section">
+          <div class="mini-label" style="margin-bottom:6px;">Tempo de Acerto Rápido</div>
+          <div id="tempo-quick-list" class="tempo-quick-list"></div>
+        </div>
+      </div>
+
+      <div id="tab-history" class="tab-pane" style="display:none;">
+        <div class="history-actions">
+          <button type="button" id="undo-btn" class="btn btn-outline" style="flex:1;" onclick="undoLastChange()">Desfazer Alteração</button>
+          <button type="button" class="btn btn-outline" style="flex:1;" onclick="exportBackupJson()">Backup JSON</button>
+        </div>
+        <div id="history-list" class="history-list"></div>
+      </div>
+    </aside>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
