@@ -253,8 +253,7 @@ function renderBottomRows() {
          <td colspan="3"><input ${ro} class="mono cell-center" value="${esc(ratData.tempoAcerto[i - 1].termino)}" oninput="ratData.tempoAcerto[${i - 1}].termino=this.value;saveState()" /></td>
          <td colspan="2"><input ${ro} list="motivo-codes-list" class="mono cell-center" value="${esc(ratData.tempoAcerto[i - 1].codMotivo)}" oninput="ratData.tempoAcerto[${i - 1}].codMotivo=this.value;saveState()" /></td>`;
     html += `<tr>
-      <td class="temp-label">${label}</td>
-      <td><input ${ro} class="mono cell-center" value="${esc(ratData.temperaturas[key])}" oninput="ratData.temperaturas['${key}']=this.value;saveState()" /></td>
+      <td colspan="2" style="padding:0;"><div class="temp-split"><div class="temp-label">${label}</div><div><input ${ro} class="mono cell-center" value="${esc(ratData.temperaturas[key])}" oninput="ratData.temperaturas['${key}']=this.value;saveState()" /></div></div></td>
       ${tempoCells}
       <td colspan="2" class="motivo-cell">${MOTIVO_CODES[i].label}</td>
     </tr>`;
@@ -613,9 +612,9 @@ function exportRatPdf() {
   const tList = [['ENTRE CORES', ratData.temperaturas.entreCores], ['FINAL', ratData.temperaturas.final], ['CALANDRA', ratData.temperaturas.calandra], ['BOBINA', ratData.temperaturas.bobina], ['VERSO', ratData.temperaturas.verso]];
   for (let i = 0; i < 5; i++) {
     const ry = y + i * 5.6;
-    doc.rect(left, ry, 33, 5.6); doc.rect(left + 33, ry, wTemp - 33, 5.6);
-    cellText(tList[i][0], left, ry, 33, 5.6, { align: 'center', bold: true, size: 7 });
-    cellText(tList[i][1], left + 33, ry, wTemp - 33, 5.6, { align: 'center', size: 7.5 });
+    doc.rect(left, ry, 34, 5.6); doc.rect(left + 34, ry, wTemp - 34, 5.6);
+    cellText(tList[i][0], left, ry, 34, 5.6, { align: 'center', bold: true, size: 7 });
+    cellText(tList[i][1], left + 34, ry, wTemp - 34, 5.6, { align: 'center', size: 7.5 });
     const tx = left + wTemp;
     doc.rect(tx, ry, 59, 5.6); doc.rect(tx + 59, ry, 59, 5.6); doc.rect(tx + 118, ry, wTempo - 118, 5.6);
     if (i === 0) {
