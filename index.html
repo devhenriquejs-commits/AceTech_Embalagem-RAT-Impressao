@@ -3,258 +3,982 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AceTech Embalagens — RAT Impressora (FR-094)</title>
-  <link rel="stylesheet" href="./style.css" />
-  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <title>ACETECH — FR-032 → FR-094 AUTOMÁTICO</title>
+  <style>
+    :root {
+      --ace-blue: #0f2a4a;
+      --ace-blue-mid: #173b66;
+      --ace-yellow: #f5a800;
+      --ace-yellow-hover: #ffb703;
+      --bg-page: #f1f5f9;
+      --text-main: #0f172a;
+      --border-soft: #cbd5e1;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg-page);
+      color: var(--text-main);
+      padding-top: 68px;
+      padding-bottom: 36px;
+    }
+    button, input, select, textarea { font-family: inherit; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+
+    /* Painel de Entrar */
+    .intro-overlay {
+      position: fixed; inset: 0; z-index: 100; background: #071120;
+      display: flex; align-items: center; justify-content: center; overflow: hidden;
+    }
+    .intro-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+    .intro-scrim {
+      position: absolute; inset: 0; pointer-events: none;
+      background: radial-gradient(circle at 50% 48%, rgba(15,42,74,0.45) 0%, rgba(5,12,24,0.94) 100%);
+    }
+    .intro-content { position: relative; z-index: 10; max-width: 680px; padding: 24px; text-align: center; color: #fff; }
+    .intro-emblem {
+      width: 78px; height: 78px; margin: 0 auto 18px; border-radius: 16px;
+      border: 1px solid rgba(245,168,0,0.5); background: rgba(15,42,74,0.85);
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 0 36px rgba(245,168,0,0.28);
+    }
+    .intro-kicker { font-size: 11px; font-weight: 800; letter-spacing: 0.2em; color: var(--ace-yellow); text-transform: uppercase; margin-bottom: 8px; }
+    .intro-title { margin: 0; font-size: 28px; font-weight: 800; letter-spacing: 0.05em; line-height: 1.25; }
+    .intro-title span { display: block; margin-top: 8px; color: var(--ace-yellow); letter-spacing: 0.16em; }
+    .intro-divider { height: 2px; width: 180px; margin: 18px auto; background: linear-gradient(90deg, #00B4E6, #E6007E, #f5a800, #ffffff); }
+    .intro-sub { margin: 0; font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase; color: #e2e8f0; }
+    .intro-enter-btn {
+      margin-top: 30px; min-height: 54px; padding: 14px 48px; border-radius: 12px;
+      border: 2px solid #ffd166; background: var(--ace-yellow); color: var(--ace-blue);
+      font-size: 16px; font-weight: 800; letter-spacing: 0.2em; cursor: pointer;
+      box-shadow: 0 0 30px rgba(245,168,0,0.45);
+    }
+    .intro-enter-btn:hover { background: var(--ace-yellow-hover); }
+
+    /* Header Fixo */
+    .app-header {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 40;
+      background: var(--ace-blue); color: #fff; border-bottom: 3px solid var(--ace-yellow);
+      box-shadow: 0 2px 8px rgba(15,42,74,0.25);
+    }
+    .header-inner {
+      max-width: 1280px; margin: 0 auto; padding: 10px 16px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .brand-btn {
+      display: flex; align-items: center; gap: 10px; background: none; border: none;
+      color: inherit; cursor: pointer; padding: 0; text-align: left;
+    }
+    .brand-mark {
+      width: 38px; height: 38px; border-radius: 8px; background: #fff;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .brand-kicker { font-size: 10px; font-weight: 800; letter-spacing: 0.16em; color: var(--ace-yellow); }
+    .brand-title { font-size: 15px; font-weight: 800; letter-spacing: 0.02em; }
+    .menu-link {
+      display: inline-flex; align-items: center; gap: 6px; min-height: 38px;
+      padding: 8px 14px; border-radius: 8px; border: 1px solid rgba(245,168,0,0.7);
+      background: var(--ace-blue-mid); color: var(--ace-yellow); text-decoration: none;
+      font-size: 12px; font-weight: 800; white-space: nowrap;
+    }
+    .menu-link:hover { background: #1e4a7f; }
+
+    /* Main Container */
+    .container { max-width: 1280px; margin: 0 auto; padding: 14px; }
+
+    /* Abas */
+    .tabs-bar {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px;
+    }
+    .tab-btn {
+      min-height: 50px; padding: 12px 16px; border-radius: 12px;
+      border: 2px solid var(--border-soft); background: #fff; color: var(--ace-blue);
+      font-size: 14px; font-weight: 800; cursor: pointer; transition: all 0.15s;
+    }
+    .tab-btn.active {
+      background: var(--ace-blue); color: var(--ace-yellow); border-color: var(--ace-blue);
+      box-shadow: 0 3px 10px rgba(15,42,74,0.2);
+    }
+
+    /* Barra de Ações */
+    .actions-bar {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 10px; margin-bottom: 14px;
+    }
+    .action-btn {
+      min-height: 48px; padding: 10px 14px; border-radius: 10px; border: none;
+      font-size: 13px; font-weight: 800; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; text-align: center;
+      transition: transform 0.1s, opacity 0.15s;
+    }
+    .action-btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--ace-yellow); color: var(--ace-blue); border: 2px solid #d99400; }
+    .btn-navy { background: var(--ace-blue); color: #fff; }
+    .btn-green { background: #15803d; color: #fff; }
+    .btn-dark { background: #1e293b; color: #fff; }
+    .btn-danger { background: #dc2626; color: #fff; }
+    .btn-outline { background: #fff; color: var(--ace-blue); border: 2px solid var(--border-soft); }
+
+    /* Alertas / Confirmação */
+    .toast-banner {
+      display: none; margin-bottom: 14px; padding: 12px 16px; border-radius: 10px;
+      background: #ecfdf5; border: 2px solid #16a34a; color: #065f46;
+      font-size: 13px; font-weight: 800; text-align: center;
+    }
+    .confirm-clear-box {
+      display: none; margin-bottom: 14px; padding: 12px 16px; border-radius: 10px;
+      background: #fef2f2; border: 2px solid #ef4444; color: #7f1d1d;
+      flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      font-size: 13px; font-weight: 700;
+    }
+    .confirm-clear-actions { display: flex; gap: 8px; }
+
+    /* Cards & Formulários */
+    .card {
+      background: #fff; border: 1px solid var(--border-soft); border-radius: 14px;
+      padding: 16px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(15,23,42,0.06);
+    }
+    .card-head {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+      border-bottom: 2px solid var(--ace-blue); padding-bottom: 10px; margin-bottom: 14px;
+    }
+    .badge {
+      display: inline-block; padding: 3px 8px; border-radius: 5px;
+      font-size: 11px; font-weight: 800; text-transform: uppercase;
+    }
+    .badge-navy { background: var(--ace-blue); color: var(--ace-yellow); }
+    .badge-yellow { background: var(--ace-yellow); color: var(--ace-blue); }
+    .card-title { margin: 4px 0 0; font-size: 16px; font-weight: 800; color: var(--ace-blue); }
+    .sub-title {
+      margin: 0 0 12px; padding-bottom: 8px; border-bottom: 1px solid #e2e8f0;
+      font-size: 13px; font-weight: 800; color: var(--ace-blue); text-transform: uppercase;
+    }
+
+    .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .col-2 { grid-column: span 2; }
+    .field label {
+      display: block; margin-bottom: 4px; font-size: 11px; font-weight: 800;
+      color: var(--ace-blue); text-transform: uppercase;
+    }
+    .field input, .field select, .field textarea {
+      width: 100%; min-height: 44px; padding: 8px 12px; border-radius: 8px;
+      border: 1px solid var(--border-soft); background: #f8fafc; color: #0f172a;
+      font-size: 14px; font-weight: 600; outline: none;
+    }
+    .field textarea { min-height: 82px; resize: vertical; }
+    .field input:focus, .field select:focus, .field textarea:focus {
+      border-color: var(--ace-blue); background: #fff;
+    }
+
+    .seg-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .toggle-btn {
+      min-height: 44px; border-radius: 8px; border: 1px solid var(--border-soft);
+      background: #f8fafc; color: #334155; font-size: 12px; font-weight: 800; cursor: pointer;
+    }
+    .toggle-btn.active-navy { background: var(--ace-blue); border-color: var(--ace-blue); color: var(--ace-yellow); }
+    .toggle-btn.active-ok { background: #16a34a; border-color: #15803d; color: #fff; }
+    .toggle-btn.active-nok { background: #dc2626; border-color: #b91c1c; color: #fff; }
+
+    .ok-card {
+      background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px;
+    }
+    .ok-card > span {
+      display: block; font-size: 11px; font-weight: 800; color: var(--ace-blue);
+      text-transform: uppercase; margin-bottom: 6px;
+    }
+
+    /* Tabelas FR-032 */
+    .table-scroll { overflow-x: auto; border: 1px solid var(--border-soft); border-radius: 10px; }
+    .fr032-table { width: 100%; min-width: 760px; border-collapse: collapse; font-size: 12px; }
+    .fr032-table th {
+      background: var(--ace-blue); color: #fff; padding: 10px 6px;
+      border: 1px solid #1d3e66; text-align: center; font-size: 11px;
+    }
+    .fr032-table td { border: 1px solid #e2e8f0; padding: 4px; }
+    .fr032-table tr:nth-child(even) td { background: #f8fafc; }
+    .fr032-table input {
+      width: 100%; min-height: 38px; border: none; background: transparent;
+      padding: 4px 6px; font-size: 13px; font-weight: 600; color: #0f172a; outline: none;
+    }
+    .fr032-table input:focus { background: #eff6ff; border-radius: 4px; }
+
+    /* Folha FR-094 */
+    .rat-wrap { overflow-x: auto; }
+    .rat-sheet { min-width: 900px; background: #fff; color: #0f172a; }
+    .rat-table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 11px; }
+    .rat-table th, .rat-table td {
+      border: 1px solid #0f172a; padding: 3px 5px; vertical-align: middle; overflow: hidden;
+    }
+    .rat-th { background: #e2e8f0; font-size: 9px; font-weight: 800; text-align: center; }
+    .rat-banner { background: #f1f5f9; font-size: 10.5px; font-weight: 800; text-align: center; padding: 4px; }
+    .rat-inline { display: flex; align-items: center; gap: 5px; min-width: 0; }
+    .rat-inline span { font-size: 10px; font-weight: 800; white-space: nowrap; flex-shrink: 0; }
+    .rat-input {
+      width: 100%; min-width: 0; border: none; background: transparent; outline: none;
+      color: #0f172a; font-size: 11px; font-weight: 600; padding: 3px 4px;
+    }
+    .rat-editable { background: #fefce8; }
+    .rat-editable:focus { background: #fef08a; }
+    .temp-split { display: grid; grid-template-columns: 72% 28%; align-items: stretch; width: 100%; }
+    .temp-label {
+      background: #f8fafc; border-right: 1px solid #0f172a; padding: 3px;
+      font-size: 8px; line-height: 1.1; font-weight: 800; text-align: center;
+      display: flex; align-items: center; justify-content: center; overflow: hidden;
+    }
+    .temp-val { display: flex; align-items: center; min-width: 0; }
+    .motivo-cell { font-size: 9px; line-height: 1.15; padding: 2px 5px !important; }
+    .credit-row {
+      display: flex; justify-content: space-between; font-size: 9.5px; color: #64748b; margin-top: 6px;
+    }
+    .chk-box {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 18px; height: 16px; border: 1px solid #0f172a; font-weight: 800;
+    }
+
+    @media (max-width: 820px) {
+      .grid { grid-template-columns: 1fr 1fr; }
+      .col-2 { grid-column: span 2; }
+      .intro-title { font-size: 21px; }
+    }
+    @media (max-width: 520px) {
+      .grid { grid-template-columns: 1fr; }
+      .col-2 { grid-column: span 1; }
+      .tabs-bar { grid-template-columns: 1fr; }
+      body { padding-top: 106px; }
+    }
+
+    @media print {
+      @page { size: 297mm 210mm; margin: 0; }
+      html, body {
+        width: 297mm !important; height: 210mm !important; margin: 0 !important; padding: 0 !important;
+        background: #fff !important; overflow: hidden !important;
+        -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;
+      }
+      .no-print { display: none !important; }
+      .container { max-width: none !important; margin: 0 !important; padding: 0 !important; width: 297mm !important; }
+      #tab-fr032 { display: none !important; }
+      #tab-fr094 { display: block !important; }
+      .card { border: none !important; box-shadow: none !important; padding: 0 !important; margin: 0 !important; border-radius: 0 !important; }
+      .rat-wrap { overflow: visible !important; }
+      .rat-sheet { width: 287mm !important; min-width: 0 !important; margin: 5mm auto !important; padding: 2mm 3mm !important; }
+      .rat-editable { background: transparent !important; }
+    }
+  </style>
 </head>
 <body>
-  <!-- Painel de Entrada -->
+  <!-- Painel de Entrar -->
   <div id="intro-overlay" class="intro-overlay no-print" role="dialog" aria-modal="true">
     <canvas id="intro-canvas" class="intro-canvas"></canvas>
     <div class="intro-scrim"></div>
     <div class="intro-content">
       <div class="intro-emblem" aria-hidden="true">
-        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#f4c95d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#f5a800" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <polyline points="6 9 6 2 18 2 18 9"></polyline>
           <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
           <rect x="6" y="14" width="12" height="8"></rect>
         </svg>
       </div>
+      <div class="intro-kicker">ACETECH EMBALAGENS · FR-032 → FR-094</div>
       <h1 class="intro-title">
         Relatório de Acompanhamento Técnico/Operacional
         <span>IMPRESSORA</span>
       </h1>
       <div class="intro-divider"></div>
-      <p class="intro-subtitle">Desenvolvido por Henrique Pereira Lima</p>
-      <div class="intro-action">
-        <button type="button" class="intro-enter-btn" onclick="enterApp()">ENTRAR</button>
-      </div>
+      <p class="intro-sub">Desenvolvido por Henrique Pereira Lima</p>
+      <button type="button" class="intro-enter-btn" onclick="enterApp()">ENTRAR</button>
     </div>
   </div>
 
-  <input type="file" id="import-file-input" accept=".json,.pdf,.html,.htm,.csv,.txt" style="display:none" />
+  <!-- Header Fixo -->
+  <header class="app-header no-print">
+    <div class="header-inner">
+      <button type="button" class="brand-btn" onclick="showIntro()" title="Voltar ao painel inicial">
+        <div class="brand-mark">
+          <svg width="28" height="22" viewBox="0 0 48 38" fill="none" aria-hidden="true">
+            <path d="M3 31C11.5 18 19 8.5 27.5 4L44 31H32.5L26.5 19.5L15 31H3Z" fill="#B91C1C"></path>
+            <path d="M2 33.5C14 29.5 28 29.5 46 33.5" stroke="#0f2a4a" stroke-width="2.2" stroke-linecap="round"></path>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-kicker">ACETECH EMBALAGENS</div>
+          <div class="brand-title">FR-032 → FR-094 AUTOMÁTICO</div>
+        </div>
+      </button>
 
-  <!-- Barra Superior -->
-  <header class="toolbar no-print">
-    <div class="brand-lockup" onclick="showIntro()" title="Voltar à tela inicial" style="cursor:pointer;">
-      <svg width="30" height="24" viewBox="0 0 48 38" fill="none" aria-hidden="true">
-        <path d="M3 31C11.5 18 19 8.5 27.5 4L44 31H32.5L26.5 19.5L15 31H3Z" fill="#B91C1C"></path>
-        <path d="M2 33.5C14 29.5 28 29.5 46 33.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path>
-      </svg>
-      <div>
-        <strong>ACETECH EMBALAGENS</strong>
-        <span id="toolbar-summary">RAT Impressora · FR-094 Rev.00</span>
-      </div>
-    </div>
-
-    <div class="toolbar-actions">
-      <button type="button" class="btn btn-blue" onclick="triggerImportFile()">Importar Controle de Processo</button>
-      <button type="button" id="edit-toggle-btn" class="btn btn-outline" onclick="toggleEditMode()">Concluir Alterações</button>
-      <button type="button" class="btn" onclick="exportRatPdf()">Exportar PDF</button>
-      <button type="button" class="btn btn-outline" onclick="printRatSheet()">Imprimir</button>
-      <button type="button" id="theme-btn" class="btn btn-outline" onclick="toggleDarkMode()">Modo Noturno</button>
-      <button type="button" class="btn btn-outline" onclick="requestClearAll()">Limpar</button>
+      <a class="menu-link" href="https://devhenriquejs-commits.github.io/Menu-ComexiImpressao/">
+        ← Voltar ao Menu
+      </a>
     </div>
   </header>
 
-  <div id="confirm-clear-bar" class="confirm-bar no-print" style="display:none;">
-    <span>Deseja limpar todos os campos do relatório FR-094?</span>
-    <div class="confirm-bar-actions">
-      <button type="button" class="btn btn-outline" onclick="cancelClearAll()">Cancelar</button>
-      <button type="button" class="btn btn-danger" onclick="confirmClearAll()">Confirmar Limpeza</button>
+  <main class="container">
+    <!-- 2 Abas -->
+    <div class="tabs-bar no-print">
+      <button type="button" id="btn-tab-032" class="tab-btn active" onclick="switchTab('fr032')">
+        1. PREENCHER FR-032
+      </button>
+      <button type="button" id="btn-tab-094" class="tab-btn" onclick="switchTab('fr094')">
+        2. VER FR-094 GERADO
+      </button>
     </div>
-  </div>
 
-  <!-- Área Principal -->
-  <main class="layout print-workspace">
-    <!-- Folha FR-094 -->
-    <section class="sheet-wrap">
-      <div class="sheet rat-sheet-container">
-        <datalist id="drying-options-list"></datalist>
-        <datalist id="motivo-codes-list"></datalist>
+    <!-- Botões Principais -->
+    <div class="actions-bar no-print">
+      <button type="button" class="action-btn btn-primary" onclick="gerarFr094Automatico()">
+        GERAR FR-094 AUTOMÁTICO
+      </button>
+      <button type="button" class="action-btn btn-navy" onclick="verFr094()">
+        VER FR-094
+      </button>
+      <button type="button" class="action-btn btn-dark" onclick="exportarImprimirFr094()">
+        EXPORTAR / IMPRIMIR FR-094
+      </button>
+      <button type="button" class="action-btn btn-green" onclick="salvarManual()">
+        SALVAR
+      </button>
+      <button type="button" class="action-btn btn-outline" onclick="pedirConfirmacaoLimpar()">
+        LIMPAR
+      </button>
+    </div>
 
-        <table class="rat-table">
-          <colgroup>
-            <col style="width:4.5%" />
-            <col style="width:13.5%" />
-            <col style="width:11.5%" />
-            <col style="width:10%" />
-            <col style="width:8.5%" />
-            <col style="width:7.5%" />
-            <col style="width:7%" />
-            <col style="width:6.5%" />
-            <col style="width:13%" />
-            <col style="width:9%" />
-            <col style="width:9%" />
-          </colgroup>
-          <tbody>
-            <tr>
-              <td colspan="2" class="cell-center cell-logo">
-                <div class="sheet-logo">
-                  <svg width="28" height="22" viewBox="0 0 48 38" fill="none" aria-hidden="true">
-                    <path d="M3 31C11.5 18 19 8.5 27.5 4L44 31H32.5L26.5 19.5L15 31H3Z" fill="#B91C1C"></path>
-                    <path d="M2 33.5C14 29.5 28 29.5 46 33.5" stroke="#0F172A" stroke-width="1.8" stroke-linecap="round"></path>
-                  </svg>
-                  <div>
-                    <div class="logo-name">ACETECH</div>
-                    <div class="logo-sub">EMBALAGENS</div>
-                  </div>
-                </div>
-              </td>
-              <td colspan="7" class="cell-center">
-                <h2 class="rat-doc-title">RELATÓRIO DE ACOMPANHAMENTO TÉCNICO/OPERACIONAL</h2>
-              </td>
-              <td colspan="2" class="cell-center cell-rev">
-                <div>FR - 094</div>
-                <div>Rev.00</div>
-              </td>
-            </tr>
+    <!-- Alerta Visual -->
+    <div id="toast-banner" class="toast-banner no-print" role="alert"></div>
 
-            <tr>
-              <td colspan="7" class="meta-cell">
-                <div class="field-inline"><span>CLIENTE:</span><input id="f-cliente" oninput="updateHeaderField('cliente', this.value)" /></div>
-              </td>
-              <td colspan="4" class="meta-cell">
-                <div class="field-inline"><span>DATA:</span><input id="f-data" class="mono" oninput="updateHeaderField('data', this.value)" /></div>
-              </td>
-            </tr>
-
-            <tr>
-              <td colspan="7" class="meta-cell">
-                <div class="field-inline"><span>PRODUTO:</span><input id="f-produto" oninput="updateHeaderField('produto', this.value)" /></div>
-              </td>
-              <td colspan="4" class="meta-cell">
-                <div class="field-inline"><span>OP:</span><input id="f-op" class="mono" oninput="updateHeaderField('op', this.value)" /></div>
-              </td>
-            </tr>
-
-            <tr><td colspan="11" class="banner-cell">CONDIÇÕES AMBIENTAIS</td></tr>
-            <tr>
-              <td colspan="3" class="meta-cell">
-                <div class="field-inline"><span>HORA:</span><input id="f-hora" class="mono" oninput="updateCondField('hora', this.value)" /></div>
-              </td>
-              <td colspan="4" class="meta-cell">
-                <div class="field-inline"><span>UMIDADE RELATIVA (%):</span><input id="f-umidade" class="mono" oninput="updateCondField('umidadeRelativa', this.value)" /></div>
-              </td>
-              <td colspan="4" class="meta-cell">
-                <div class="field-inline"><span>TEMPERATURA (°C):</span><input id="f-temp-amb" class="mono" oninput="updateCondField('temperatura', this.value)" /></div>
-              </td>
-            </tr>
-
-            <tr><td colspan="11" class="banner-cell">PROCESSO</td></tr>
-            <tr>
-              <td colspan="6" class="meta-cell">
-                <div class="field-inline"><span>ESTRUTURA EMBALAGEM:</span><input id="f-estrutura" oninput="updateProcField('estruturaEmbalagem', this.value)" /></div>
-              </td>
-              <td colspan="5" class="meta-cell">
-                <div class="field-inline"><span>VEL. MÁQUINA (M/MIN):</span><input id="f-vel" class="mono" oninput="updateProcField('velMaquina', this.value)" /></div>
-              </td>
-            </tr>
-            <tr>
-              <td colspan="4" class="meta-cell">
-                <div class="field-inline"><span>IMPRESSORA Nº:</span><input id="f-impressora" oninput="updateProcField('impressoraNo', this.value)" /></div>
-              </td>
-              <td colspan="4" class="meta-cell">
-                <div class="field-inline"><span>ADESIVO:</span><input id="f-adesivo" oninput="updateProcField('adesivo', this.value)" /></div>
-              </td>
-              <td colspan="3" class="meta-cell">
-                <div class="field-inline"><span>GRAMATURA (g/m²):</span><input id="f-gramatura" class="mono" oninput="updateProcField('gramatura', this.value)" /></div>
-              </td>
-            </tr>
-            <tr>
-              <td colspan="4" class="meta-cell">
-                <div class="field-inline"><span>SUBSTRATO:</span><input id="f-substrato" oninput="updateProcField('substrato', this.value)" /></div>
-              </td>
-              <td class="label-center">TIPO DE</td>
-              <td class="check-cell"><button type="button" id="chk-interno" class="check-btn" onclick="toggleTipoImpressao('INTERNO')"></button></td>
-              <td colspan="2" class="label-center">INTERNO</td>
-              <td class="check-cell"><button type="button" id="chk-externo" class="check-btn" onclick="toggleTipoImpressao('EXTERNO')"></button></td>
-              <td colspan="2" class="label-center">EXTERNO</td>
-            </tr>
-
-            <tr class="th-row">
-              <th rowspan="2">Nº</th>
-              <th rowspan="2">COR</th>
-              <th rowspan="2">LOTE</th>
-              <th rowspan="2">VISCOSIDADE</th>
-              <th rowspan="2">SECAGEM</th>
-              <th colspan="3">ANILOX</th>
-              <th rowspan="2">FITA DUPLA FACE</th>
-              <th colspan="2">CLICHÊ</th>
-            </tr>
-            <tr class="th-row th-sub">
-              <th>Código</th>
-              <th>Linhas</th>
-              <th>BCM</th>
-              <th>Espessura</th>
-              <th>Linhas</th>
-            </tr>
-          </tbody>
-          <tbody id="station-rows"></tbody>
-          <tbody id="bottom-rows"></tbody>
-        </table>
-
-        <div class="credit-bar">
-          <span>AceTech Embalagens · FR-094 Rev.00</span>
-          <span>Desenvolvido por Henrique Pereira Lima</span>
-        </div>
+    <!-- Confirmação de Limpeza -->
+    <div id="confirm-clear-box" class="confirm-clear-box no-print" role="alertdialog">
+      <span>Deseja limpar todos os campos do FR-032 e do FR-094?</span>
+      <div class="confirm-clear-actions">
+        <button type="button" class="action-btn btn-outline" style="min-height:38px;padding:6px 14px;" onclick="cancelarLimpar()">Cancelar</button>
+        <button type="button" class="action-btn btn-danger" style="min-height:38px;padding:6px 14px;" onclick="confirmarLimpar()">Confirmar Limpeza</button>
       </div>
-    </section>
+    </div>
 
-    <!-- Painel Lateral -->
-    <aside class="panel no-print">
-      <div class="panel-head">
-        <div>
-          <div class="panel-title">Painel Técnico e Importação</div>
-          <p class="panel-desc">Controle de Processo, Edição e Exportação</p>
+    <!-- ABA 1: FR-032 -->
+    <div id="tab-fr032">
+      <section class="card">
+        <div class="card-head">
+          <div>
+            <span class="badge badge-navy">FR-032 · Pág 1/2</span>
+            <h2 class="card-title">CONTROLE DE PROCESSO E INSPEÇÃO - IMPRESSÃO</h2>
+          </div>
         </div>
-        <button type="button" id="panel-edit-badge" class="badge-btn active" onclick="toggleEditMode()">Edição Ativa</button>
-      </div>
 
-      <div class="tab-bar">
-        <button type="button" id="tab-btn-import" class="tab-btn active" onclick="switchPanelTab('import')">Importar</button>
-        <button type="button" id="tab-btn-edit" class="tab-btn" onclick="switchPanelTab('edit')">Alterações</button>
-        <button type="button" id="tab-btn-history" class="tab-btn" onclick="switchPanelTab('history')">Histórico (<span id="hist-count">0</span>)</button>
-      </div>
+        <div class="grid">
+          <div class="field">
+            <label for="f-op">O.P</label>
+            <input id="f-op" type="text" class="mono" data-f="op" placeholder="Ex: 48291" />
+          </div>
+          <div class="field col-2">
+            <label for="f-cliente">CLIENTE</label>
+            <input id="f-cliente" type="text" data-f="cliente" placeholder="Nome do cliente" />
+          </div>
+          <div class="field">
+            <label for="f-data">DATA</label>
+            <input id="f-data" type="text" class="mono" data-f="data" placeholder="DD/MM/AAAA" />
+          </div>
+          <div class="field col-2">
+            <label for="f-item">ITEM / PRODUTO</label>
+            <input id="f-item" type="text" data-f="itemProduto" placeholder="Descrição do item / produto" />
+          </div>
+          <div class="field">
+            <label for="f-operador">OPERADOR</label>
+            <input id="f-operador" type="text" data-f="operador" placeholder="Nome do operador" />
+          </div>
+          <div class="field">
+            <label for="f-turno">TURNO</label>
+            <select id="f-turno" data-f="turno">
+              <option value="">Selecionar</option>
+              <option value="1º">1º Turno</option>
+              <option value="2º">2º Turno</option>
+              <option value="3º">3º Turno</option>
+            </select>
+          </div>
+          <div class="field col-2">
+            <label for="f-impressora">IMPRESSORA</label>
+            <select id="f-impressora" data-f="impressora">
+              <option value="">Selecionar impressora</option>
+              <option value="COMEXI FLEXOTEC">COMEXI FLEXOTEC</option>
+              <option value="COMEXI GRANDES FORMATOS">COMEXI GRANDES FORMATOS</option>
+              <option value="CARNEVALLI">CARNEVALLI</option>
+              <option value="COMEXI FLEXOTEC INTERNA">COMEXI FLEXOTEC INTERNA</option>
+              <option value="COMEXI FLEXOTEC EXTERNA">COMEXI FLEXOTEC EXTERNA</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="f-vel">VEL. TRABALHO (M/MIN)</label>
+            <input id="f-vel" type="text" inputmode="decimal" class="mono" data-f="velTrabalho" placeholder="Ex: 240" />
+          </div>
+          <div class="field">
+            <label>PROCESSO</label>
+            <div class="seg-2">
+              <button type="button" id="proc-int" class="toggle-btn" onclick="setProcesso('INTERNO')">INTERNO</button>
+              <button type="button" id="proc-ext" class="toggle-btn" onclick="setProcesso('EXTERNO')">EXTERNO</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="f-substrato">SUBSTRATO</label>
+            <input id="f-substrato" type="text" data-f="substrato" placeholder="Ex: BOPP TRANSPARENTE" />
+          </div>
+          <div class="field col-2">
+            <label for="f-estrutura">ESTRUTURA EMBALAGEM</label>
+            <input id="f-estrutura" type="text" data-f="estruturaEmbalagem" placeholder="Ex: BOPP 20 + BOPP METAL 20" />
+          </div>
+          <div class="field">
+            <label for="f-gramatura">ADESIVO / GRAMATURA (g/m²)</label>
+            <input id="f-gramatura" type="text" data-f="adesivoGramatura" placeholder="Ex: PU / 2,2" />
+          </div>
+        </div>
+      </section>
 
-      <div id="tab-import" class="tab-pane">
-        <div id="drop-zone" class="drop-zone">
-          <div class="drop-title">Importar Controle de Processo e Inspeção</div>
-          <p class="drop-sub">Aceita JSON (Backup), PDF, HTML, CSV ou TXT gerado pela planilha de inspeção.</p>
-          <button type="button" class="btn btn-blue" style="width:100%;" onclick="triggerImportFile()">Selecionar Arquivo para Importar</button>
-          <button type="button" class="btn btn-outline" style="width:100%;margin-top:6px;" onclick="loadSampleImport()">Testar com Exemplo de Controle de Processo</button>
+      <section class="card">
+        <h3 class="sub-title">Temperaturas (°C) e Horários</h3>
+        <div class="grid">
+          <div class="field"><label for="t-ec">ENTRE CORES (°C)</label><input id="t-ec" class="mono" data-f="tempEntreCores" placeholder="°C" /></div>
+          <div class="field"><label for="t-tc">TAMBOR CENTRAL (°C)</label><input id="t-tc" class="mono" data-f="tempTamborCentral" placeholder="°C" /></div>
+          <div class="field"><label for="t-cal">CALANDRA (°C)</label><input id="t-cal" class="mono" data-f="tempCalandra" placeholder="°C" /></div>
+          <div class="field"><label for="t-sf">SECAGEM FINAL (°C)</label><input id="t-sf" class="mono" data-f="tempSecagemFinal" placeholder="°C" /></div>
+          <div class="field"><label for="t-bob">BOBINA (°C)</label><input id="t-bob" class="mono" data-f="tempBobina" placeholder="°C" /></div>
+          <div class="field"><label for="t-ver">VERSO (°C)</label><input id="t-ver" class="mono" data-f="tempVerso" placeholder="°C" /></div>
+          <div class="field"><label for="h-ini">HORA INÍCIO</label><input id="h-ini" class="mono" data-f="horaInicio" placeholder="00:00" /></div>
+          <div class="field"><label for="h-fim">HORA TÉRMINO</label><input id="h-fim" class="mono" data-f="horaTermino" placeholder="00:00" /></div>
         </div>
-        <div id="import-error-box" class="error-box" style="display:none;"></div>
-        <div id="import-summary-box" class="summary-box"></div>
-      </div>
+      </section>
 
-      <div id="tab-edit" class="tab-pane" style="display:none;">
-        <div id="readonly-notice" class="notice-box" style="display:none;">
-          Modo somente leitura. Clique em <button type="button" class="link-btn" onclick="toggleEditMode()">Fazer Alterações</button> para editar.
+      <section class="card">
+        <h3 class="sub-title">Tabela de Cores (1 a 8) — Pág 1/2</h3>
+        <div class="table-scroll">
+          <table class="fr032-table">
+            <thead>
+              <tr>
+                <th style="width:42px;">Nº</th>
+                <th>COR</th>
+                <th>ANILOX</th>
+                <th>DUPLA FACE</th>
+                <th style="width:90px;">DENSIDADE</th>
+                <th style="width:90px;">DELTA E</th>
+                <th style="width:100px;">VISCOSIDADE</th>
+                <th style="width:100px;">SECAGEM</th>
+              </tr>
+            </thead>
+            <tbody id="p1-cores-body"></tbody>
+          </table>
         </div>
-        <div class="section-row">
-          <span class="mini-label">Estação Ativa (01 a 10)</span>
-          <button type="button" class="link-danger" onclick="clearActiveStation()">Limpar Estação</button>
-        </div>
-        <div id="station-selector" class="st-grid"></div>
-        <div id="station-quick-form" class="quick-form"></div>
-        <div class="tempo-section">
-          <div class="mini-label" style="margin-bottom:6px;">Tempo de Acerto Rápido</div>
-          <div id="tempo-quick-list" class="tempo-quick-list"></div>
-        </div>
-      </div>
+      </section>
 
-      <div id="tab-history" class="tab-pane" style="display:none;">
-        <div class="history-actions">
-          <button type="button" id="undo-btn" class="btn btn-outline" style="flex:1;" onclick="undoLastChange()">Desfazer Alteração</button>
-          <button type="button" class="btn btn-outline" style="flex:1;" onclick="exportBackupJson()">Backup JSON</button>
+      <section class="card">
+        <h3 class="sub-title">Controle de Processo</h3>
+        <div class="grid">
+          <div class="field"><label for="c-larg">Largura do Filme (mm)</label><input id="c-larg" class="mono" data-f="larguraFilme" placeholder="Ex: 520 mm" /></div>
+          <div class="field"><label for="c-esp">Espessura BOPP/PET</label><input id="c-esp" class="mono" data-f="espessuraBoppPet" placeholder="Ex: 20 µm" /></div>
+          <div class="ok-card">
+            <span>Código de Barras</span>
+            <div class="seg-2">
+              <button type="button" id="ok-cb-OK" class="toggle-btn" onclick="setOkNok('codigoBarras','OK')">OK</button>
+              <button type="button" id="ok-cb-NOK" class="toggle-btn" onclick="setOkNok('codigoBarras','NOK')">NOK</button>
+            </div>
+          </div>
+          <div class="ok-card">
+            <span>Encaixe das Cores</span>
+            <div class="seg-2">
+              <button type="button" id="ok-ec-OK" class="toggle-btn" onclick="setOkNok('encaixeCores','OK')">OK</button>
+              <button type="button" id="ok-ec-NOK" class="toggle-btn" onclick="setOkNok('encaixeCores','NOK')">NOK</button>
+            </div>
+          </div>
+          <div class="ok-card">
+            <span>Texto pressão</span>
+            <div class="seg-2">
+              <button type="button" id="ok-tp-OK" class="toggle-btn" onclick="setOkNok('textoPressao','OK')">OK</button>
+              <button type="button" id="ok-tp-NOK" class="toggle-btn" onclick="setOkNok('textoPressao','NOK')">NOK</button>
+            </div>
+          </div>
+          <div class="ok-card">
+            <span>Riscos/Vinco</span>
+            <div class="seg-2">
+              <button type="button" id="ok-rv-OK" class="toggle-btn" onclick="setOkNok('riscosVinco','OK')">OK</button>
+              <button type="button" id="ok-rv-NOK" class="toggle-btn" onclick="setOkNok('riscosVinco','NOK')">NOK</button>
+            </div>
+          </div>
         </div>
-        <div id="history-list" class="history-list"></div>
-      </div>
-    </aside>
+        <div class="field" style="margin-top:12px;">
+          <label for="c-obs">OBSERVAÇÕES</label>
+          <textarea id="c-obs" data-f="observacoes" placeholder="Observações gerais do processo..."></textarea>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <div>
+            <span class="badge badge-yellow">FR-032 · Pág 2/2</span>
+            <h2 class="card-title">CASA DE TINTA E OPERACIONAL</h2>
+          </div>
+        </div>
+        <div class="grid" style="margin-bottom:14px;">
+          <div class="field col-2">
+            <label for="p2-umid">UMIDADE RELATIVA (%)</label>
+            <input id="p2-umid" class="mono" data-f="umidadeRelativa" placeholder="Ex: 55%" />
+          </div>
+          <div class="field col-2">
+            <label for="p2-temp">TEMPERATURA AMBIENTE (°C)</label>
+            <input id="p2-temp" class="mono" data-f="temperaturaAmbiente" placeholder="Ex: 24°C" />
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table class="fr032-table" style="min-width:680px;">
+            <thead>
+              <tr>
+                <th style="width:42px;">Nº</th>
+                <th>COR</th>
+                <th>FORNECEDOR</th>
+                <th>LOTE TINTA</th>
+                <th style="width:90px;">DELTA</th>
+                <th style="width:110px;">VISCOSIDADE</th>
+                <th style="width:110px;">SECAGEM</th>
+              </tr>
+            </thead>
+            <tbody id="p2-cores-body"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- ABA 2: FR-094 GERADO -->
+    <div id="tab-fr094" style="display:none;">
+      <section class="card">
+        <div class="no-print" style="background:#fef3c7;border:1px solid #f5a800;border-radius:8px;padding:8px 12px;margin-bottom:12px;font-size:12px;font-weight:700;color:#0f2a4a;">
+          FR-094 Gerado Automaticamente — Campos mapeados do FR-032 em modo somente leitura. Apenas <u>CLICHÊ</u>, <u>CÓD/MOTIVO</u> e <u>ASSINATURA</u> podem ser editados aqui.
+        </div>
+        <div class="rat-wrap">
+          <div class="rat-sheet">
+            <table class="rat-table">
+              <colgroup>
+                <col style="width:5%" />
+                <col style="width:15%" />
+                <col style="width:13%" />
+                <col style="width:11%" />
+                <col style="width:9%" />
+                <col style="width:17%" />
+                <col style="width:15%" />
+                <col style="width:15%" />
+              </colgroup>
+              <tbody>
+                <tr>
+                  <td colspan="2" style="text-align:center;padding:6px;">
+                    <div style="display:inline-flex;align-items:center;gap:6px;text-align:left;">
+                      <svg width="28" height="22" viewBox="0 0 48 38" fill="none" aria-hidden="true">
+                        <path d="M3 31C11.5 18 19 8.5 27.5 4L44 31H32.5L26.5 19.5L15 31H3Z" fill="#B91C1C"></path>
+                        <path d="M2 33.5C14 29.5 28 29.5 46 33.5" stroke="#0f172a" stroke-width="2" stroke-linecap="round"></path>
+                      </svg>
+                      <div>
+                        <div style="font-weight:800;font-size:12px;">ACETECH</div>
+                        <div style="font-size:7px;letter-spacing:0.22em;font-weight:700;color:#475569;">EMBALAGENS</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td colspan="5" style="text-align:center;font-weight:800;font-size:14px;">
+                    RELATÓRIO DE ACOMPANHAMENTO TÉCNICO/OPERACIONAL
+                  </td>
+                  <td class="mono" style="text-align:center;font-weight:800;">
+                    <div>FR - 094</div>
+                    <div>Rev.00</div>
+                  </td>
+                </tr>
+                <tr>
+                  <td colspan="6"><div class="rat-inline"><span>CLIENTE:</span><input id="r-cliente" class="rat-input" readonly /></div></td>
+                  <td colspan="2"><div class="rat-inline"><span>DATA:</span><input id="r-data" class="rat-input mono" readonly /></div></td>
+                </tr>
+                <tr>
+                  <td colspan="6"><div class="rat-inline"><span>PRODUTO:</span><input id="r-produto" class="rat-input" readonly /></div></td>
+                  <td colspan="2"><div class="rat-inline"><span>OP:</span><input id="r-op" class="rat-input mono" readonly /></div></td>
+                </tr>
+                <tr><td colspan="8" class="rat-banner">CONDIÇÕES AMBIENTAIS</td></tr>
+                <tr>
+                  <td colspan="2"><div class="rat-inline"><span>HORA:</span><input id="r-hora" class="rat-input mono" readonly /></div></td>
+                  <td colspan="3"><div class="rat-inline"><span>UMIDADE RELATIVA (%):</span><input id="r-umidade" class="rat-input mono" readonly /></div></td>
+                  <td colspan="3"><div class="rat-inline"><span>TEMPERATURA (°C):</span><input id="r-temp" class="rat-input mono" readonly /></div></td>
+                </tr>
+                <tr><td colspan="8" class="rat-banner">PROCESSO</td></tr>
+                <tr>
+                  <td colspan="5"><div class="rat-inline"><span>ESTRUTURA EMBALAGEM:</span><input id="r-estrutura" class="rat-input" readonly /></div></td>
+                  <td colspan="3"><div class="rat-inline"><span>VEL. MÁQUINA (M/MIN):</span><input id="r-vel" class="rat-input mono" readonly /></div></td>
+                </tr>
+                <tr>
+                  <td colspan="4"><div class="rat-inline"><span>IMPRESSORA Nº:</span><input id="r-impressora" class="rat-input" readonly /></div></td>
+                  <td colspan="4"><div class="rat-inline"><span>ADESIVO / GRAMATURA:</span><input id="r-adesivo" class="rat-input" readonly /></div></td>
+                </tr>
+                <tr>
+                  <td colspan="5"><div class="rat-inline"><span>SUBSTRATO:</span><input id="r-substrato" class="rat-input" readonly /></div></td>
+                  <td colspan="3">
+                    <div style="display:flex;align-items:center;justify-content:space-between;font-size:10px;font-weight:800;">
+                      <span>PROCESSO:</span>
+                      <span><span id="r-chk-int" class="chk-box"></span> INTERNO</span>
+                      <span><span id="r-chk-ext" class="chk-box"></span> EXTERNO</span>
+                    </div>
+                  </td>
+                </tr>
+                <tr class="rat-th">
+                  <th>Nº</th><th>COR</th><th>LOTE</th><th>VISCOSIDADE</th><th>SECAGEM</th><th>ANILOX</th><th>FITA DUPLA FACE</th>
+                  <th style="background:#fef3c7;">CLICHÊ</th>
+                </tr>
+              </tbody>
+              <tbody id="r-stations-body"></tbody>
+              <tbody id="r-bottom-body"></tbody>
+            </table>
+            <div class="credit-row">
+              <span>AceTech Embalagens · FR-094 Rev.00</span>
+              <span>Desenvolvido por Henrique Pereira Lima</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
   </main>
 
-  <script src="./script.js"></script>
+  <script>
+    const STORAGE_KEY = 'acetech_fr032_fr094_v1';
+    const INTRO_KEY = 'acetech_fr032_intro_seen_v1';
+    const MOTIVOS = [
+      '1 - Acerto de máquina', '2 - Acerto de cor', '3 - Troca de anilox',
+      '4 - Troca de dupla face', '5 - Troca de tinta', '6 - Aguardando aprovação',
+      '7 - Troca de padrão de cor', '8 - Reacerto de cor', '9 - Outros'
+    ];
+
+    function todayBr() {
+      const n = new Date();
+      return String(n.getDate()).padStart(2, '0') + '/' + String(n.getMonth() + 1).padStart(2, '0') + '/' + n.getFullYear();
+    }
+
+    function initialState() {
+      return {
+        fr032: {
+          op: '', cliente: '', itemProduto: '', data: todayBr(), operador: '', turno: '',
+          impressora: '', velTrabalho: '', processo: '', substrato: '', estruturaEmbalagem: '', adesivoGramatura: '',
+          tempEntreCores: '', tempTamborCentral: '', tempCalandra: '', tempSecagemFinal: '', tempBobina: '', tempVerso: '',
+          horaInicio: '', horaTermino: '', larguraFilme: '', espessuraBoppPet: '',
+          codigoBarras: '', encaixeCores: '', textoPressao: '', riscosVinco: '', observacoes: '',
+          umidadeRelativa: '', temperaturaAmbiente: '',
+          coresP1: Array.from({ length: 8 }, (_, i) => ({ numero: i + 1, cor: '', anilox: '', duplaFace: '', densidade: '', deltaE: '', viscosidade: '', secagem: '' })),
+          coresP2: Array.from({ length: 8 }, (_, i) => ({ numero: i + 1, cor: '', fornecedor: '', loteTinta: '', delta: '', viscosidade: '', secagem: '' }))
+        },
+        manual: {
+          cliches: Array.from({ length: 10 }, () => ''),
+          codMotivos: ['', '', '', ''],
+          tempoExtras: [{ inicio: '', termino: '' }, { inicio: '', termino: '' }, { inicio: '', termino: '' }],
+          assinatura: ''
+        }
+      };
+    }
+
+    let state = initialState();
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        const base = initialState();
+        state = {
+          fr032: { ...base.fr032, ...(parsed.fr032 || {}) },
+          manual: { ...base.manual, ...(parsed.manual || {}) }
+        };
+        if (!state.fr032.data) state.fr032.data = todayBr();
+      }
+    } catch (_) {}
+
+    /* Intro Animation */
+    (function () {
+      const ov = document.getElementById('intro-overlay');
+      try { if (sessionStorage.getItem(INTRO_KEY) === 'true') { ov.style.display = 'none'; return; } } catch (_) {}
+      const cv = document.getElementById('intro-canvas');
+      const ctx = cv && cv.getContext('2d');
+      if (!ctx) return;
+      let w = window.innerWidth, h = window.innerHeight;
+      const res = () => { w = cv.width = window.innerWidth; h = cv.height = window.innerHeight; };
+      res(); window.addEventListener('resize', res);
+      const cols = ['rgba(0,180,230,0.55)', 'rgba(230,0,126,0.52)', 'rgba(245,168,0,0.58)', 'rgba(15,42,74,0.85)'];
+      const blobs = Array.from({ length: 8 }, (_, i) => ({ c: cols[i % 4], a: i * 0.9 }));
+      let t = 0;
+      (function loop() {
+        if (ov.style.display === 'none') return;
+        t += 0.015;
+        ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = 'rgba(7,17,32,0.28)'; ctx.fillRect(0, 0, w, h);
+        ctx.globalCompositeOperation = 'screen';
+        blobs.forEach((b, i) => {
+          const bx = w / 2 + Math.cos(t * (i % 2 ? 1 : -1) + b.a) * w * 0.17;
+          const by = h / 2 + Math.sin(t * 1.15 + b.a) * h * 0.14;
+          const r = Math.min(w, h) * 0.22;
+          const g = ctx.createRadialGradient(bx, by, 10, bx, by, r);
+          g.addColorStop(0, b.c); g.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = g; ctx.beginPath(); ctx.arc(bx, by, r, 0, Math.PI * 2); ctx.fill();
+        });
+        requestAnimationFrame(loop);
+      })();
+    })();
+
+    function enterApp() {
+      try { sessionStorage.setItem(INTRO_KEY, 'true'); } catch (_) {}
+      document.getElementById('intro-overlay').style.display = 'none';
+    }
+    function showIntro() {
+      try { sessionStorage.removeItem(INTRO_KEY); } catch (_) {}
+      document.getElementById('intro-overlay').style.display = 'flex';
+    }
+
+    function saveToStorage() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast-banner');
+      el.textContent = msg;
+      el.style.display = 'block';
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => { el.style.display = 'none'; }, 3500);
+    }
+
+    function switchTab(tab) {
+      document.getElementById('tab-fr032').style.display = tab === 'fr032' ? 'block' : 'none';
+      document.getElementById('tab-fr094').style.display = tab === 'fr094' ? 'block' : 'none';
+      document.getElementById('btn-tab-032').classList.toggle('active', tab === 'fr032');
+      document.getElementById('btn-tab-094').classList.toggle('active', tab === 'fr094');
+      if (tab === 'fr094') mapAndRenderFr094();
+    }
+
+    function setProcesso(val) {
+      state.fr032.processo = state.fr032.processo === val ? '' : val;
+      renderFr032Controls();
+      saveToStorage();
+      mapAndRenderFr094();
+    }
+
+    function setOkNok(field, val) {
+      state.fr032[field] = state.fr032[field] === val ? '' : val;
+      renderFr032Controls();
+      saveToStorage();
+      mapAndRenderFr094();
+    }
+
+    function esc(v) {
+      return String(v || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function renderFr032Controls() {
+      document.querySelectorAll('[data-f]').forEach((el) => {
+        el.value = state.fr032[el.getAttribute('data-f')] || '';
+      });
+      document.getElementById('proc-int').className = 'toggle-btn ' + (state.fr032.processo === 'INTERNO' ? 'active-navy' : '');
+      document.getElementById('proc-ext').className = 'toggle-btn ' + (state.fr032.processo === 'EXTERNO' ? 'active-navy' : '');
+
+      const mapOk = [
+        ['codigoBarras', 'ok-cb'], ['encaixeCores', 'ok-ec'],
+        ['textoPressao', 'ok-tp'], ['riscosVinco', 'ok-rv']
+      ];
+      mapOk.forEach(([field, prefix]) => {
+        document.getElementById(prefix + '-OK').className = 'toggle-btn ' + (state.fr032[field] === 'OK' ? 'active-ok' : '');
+        document.getElementById(prefix + '-NOK').className = 'toggle-btn ' + (state.fr032[field] === 'NOK' ? 'active-nok' : '');
+      });
+    }
+
+    function renderFr032Tables() {
+      document.getElementById('p1-cores-body').innerHTML = state.fr032.coresP1.map((r, i) => `
+        <tr>
+          <td class="mono" style="text-align:center;font-weight:800;color:#0f2a4a;">${r.numero}</td>
+          <td><input value="${esc(r.cor)}" placeholder="Cor" onchange="updP1(${i},'cor',this.value)" oninput="updP1(${i},'cor',this.value)" /></td>
+          <td><input class="mono" value="${esc(r.anilox)}" placeholder="Anilox" onchange="updP1(${i},'anilox',this.value)" oninput="updP1(${i},'anilox',this.value)" /></td>
+          <td><input value="${esc(r.duplaFace)}" placeholder="Dupla Face" onchange="updP1(${i},'duplaFace',this.value)" oninput="updP1(${i},'duplaFace',this.value)" /></td>
+          <td><input class="mono" style="text-align:center;" value="${esc(r.densidade)}" placeholder="Dens." onchange="updP1(${i},'densidade',this.value)" oninput="updP1(${i},'densidade',this.value)" /></td>
+          <td><input class="mono" style="text-align:center;" value="${esc(r.deltaE)}" placeholder="ΔE" onchange="updP1(${i},'deltaE',this.value)" oninput="updP1(${i},'deltaE',this.value)" /></td>
+          <td><input class="mono" style="text-align:center;" value="${esc(r.viscosidade)}" placeholder="18s" onchange="updP1(${i},'viscosidade',this.value)" oninput="updP1(${i},'viscosidade',this.value)" /></td>
+          <td><input class="mono" style="text-align:center;" value="${esc(r.secagem)}" placeholder="12s" onchange="updP1(${i},'secagem',this.value)" oninput="updP1(${i},'secagem',this.value)" /></td>
+        </tr>
+      `).join('');
+
+      document.getElementById('p2-cores-body').innerHTML = state.fr032.coresP2.map((r, i) => `
+        <tr>
+          <td class="mono" style="text-align:center;font-weight:800;color:#0f2a4a;">${r.numero}</td>
+          <td><input value="${esc(r.cor || state.fr032.coresP1[i].cor)}" placeholder="Cor" onchange="updP2(${i},'cor',this.value)" oninput="updP2(${i},'cor',this.value)" /></td>
+          <td><input value="${esc(r.fornecedor)}" placeholder="Fornecedor" onchange="updP2(${i},'fornecedor',this.value)" oninput="updP2(${i},'fornecedor',this.value)" /></td>
+          <td><input class="mono" value="${esc(r.loteTinta)}" placeholder="Lote Tinta" onchange="updP2(${i},'loteTinta',this.value)" oninput="updP2(${i},'loteTinta',this.value)" /></td>
+          <td><input class="mono" style="text-align:center;" value="${esc(r.delta)}" placeholder="ΔE" onchange="updP2(${i},'delta',this.value)" oninput="updP2(${i},'delta',this.value)" /></td>
+          <td><input class="mono" style="text-align:center;" value="${esc(r.viscosidade)}" placeholder="${esc(state.fr032.coresP1[i].viscosidade || 'Visc.')}" onchange="updP2(${i},'viscosidade',this.value)" oninput="updP2(${i},'viscosidade',this.value)" /></td>
+          <td><input class="mono" style="text-align:center;" value="${esc(r.secagem)}" placeholder="${esc(state.fr032.coresP1[i].secagem || 'Sec.')}" onchange="updP2(${i},'secagem',this.value)" oninput="updP2(${i},'secagem',this.value)" /></td>
+        </tr>
+      `).join('');
+    }
+
+    function updP1(idx, key, val) {
+      state.fr032.coresP1[idx][key] = val;
+      saveToStorage();
+    }
+    function updP2(idx, key, val) {
+      state.fr032.coresP2[idx][key] = val;
+      saveToStorage();
+    }
+
+    function mapAndRenderFr094() {
+      const f = state.fr032;
+      const cl = (s) => String(s || '').trim();
+      document.getElementById('r-cliente').value = cl(f.cliente);
+      document.getElementById('r-data').value = cl(f.data) || todayBr();
+      document.getElementById('r-produto').value = cl(f.itemProduto);
+      document.getElementById('r-op').value = cl(f.op);
+      document.getElementById('r-hora').value = cl(f.horaInicio);
+      document.getElementById('r-umidade').value = cl(f.umidadeRelativa);
+      document.getElementById('r-temp').value = cl(f.temperaturaAmbiente);
+      document.getElementById('r-impressora').value = cl(f.impressora);
+      document.getElementById('r-adesivo').value = cl(f.adesivoGramatura);
+      document.getElementById('r-vel').value = cl(f.velTrabalho);
+      document.getElementById('r-substrato').value = cl(f.substrato);
+      document.getElementById('r-estrutura').value = cl(f.estruturaEmbalagem);
+      document.getElementById('r-chk-int').textContent = f.processo === 'INTERNO' ? 'X' : '';
+      document.getElementById('r-chk-ext').textContent = f.processo === 'EXTERNO' ? 'X' : '';
+
+      // Map 1..8 ignoring completely empty lines so no duplicates appear
+      const activeStations = [];
+      for (let i = 0; i < 8; i++) {
+        const p1 = f.coresP1[i];
+        const p2 = f.coresP2[i];
+        const cor = cl(p1.cor) || cl(p2.cor);
+        const anilox = cl(p1.anilox);
+        const df = cl(p1.duplaFace);
+        const lote = cl(p2.loteTinta);
+        const visc = cl(p2.viscosidade) || cl(p1.viscosidade);
+        const sec = cl(p2.secagem) || cl(p1.secagem);
+        if (cor || anilox || df || lote || visc || sec) {
+          activeStations.push({ cor, lote, visc, sec, anilox, df });
+        }
+      }
+
+      document.getElementById('r-stations-body').innerHTML = Array.from({ length: 10 }, (_, idx) => {
+        const st = activeStations[idx] || { cor: '', lote: '', visc: '', sec: '', anilox: '', df: '' };
+        return `<tr>
+          <td class="mono" style="text-align:center;font-weight:800;">${idx + 1}</td>
+          <td><input class="rat-input" readonly value="${esc(st.cor)}" /></td>
+          <td><input class="rat-input mono" readonly value="${esc(st.lote)}" /></td>
+          <td><input class="rat-input mono" style="text-align:center;" readonly value="${esc(st.visc)}" /></td>
+          <td><input class="rat-input mono" style="text-align:center;" readonly value="${esc(st.sec)}" /></td>
+          <td><input class="rat-input mono" style="text-align:center;" readonly value="${esc(st.anilox)}" /></td>
+          <td><input class="rat-input" readonly value="${esc(st.df)}" /></td>
+          <td class="rat-editable"><input class="rat-input mono" style="text-align:center;" value="${esc(state.manual.cliches[idx])}" placeholder="Clichê" oninput="state.manual.cliches[${idx}]=this.value;saveToStorage()" onchange="state.manual.cliches[${idx}]=this.value;saveToStorage()" /></td>
+        </tr>`;
+      }).join('');
+
+      const temps = [
+        ['ENTRE CORES', cl(f.tempEntreCores)],
+        ['FINAL', cl(f.tempSecagemFinal)],
+        ['CALANDRA', cl(f.tempCalandra)],
+        ['BOBINA', cl(f.tempBobina)],
+        ['VERSO', cl(f.tempVerso)]
+      ];
+
+      let bHtml = `<tr class="rat-th"><th colspan="2">TEMPERATURAS (°C)</th><th colspan="5">CONTROLE DO TEMPO DE ACERTO</th><th>CÓDIGOS/MOTIVOS</th></tr>`;
+      temps.forEach(([lbl, val], i) => {
+        let tempoCells = '';
+        if (i === 0) {
+          tempoCells = `<td colspan="2" class="rat-th">INÍCIO</td><td colspan="2" class="rat-th">TÉRMINO</td><td class="rat-th" style="background:#fef3c7;">CÓD/MOTIVO</td>`;
+        } else {
+          const rowIdx = i - 1;
+          const ini = rowIdx === 0 ? cl(f.horaInicio) : '';
+          const fim = rowIdx === 0 ? cl(f.horaTermino) : '';
+          tempoCells = `
+            <td colspan="2"><input class="rat-input mono" style="text-align:center;" readonly value="${esc(ini)}" /></td>
+            <td colspan="2"><input class="rat-input mono" style="text-align:center;" readonly value="${esc(fim)}" /></td>
+            <td class="rat-editable"><input class="rat-input mono" style="text-align:center;font-weight:800;" value="${esc(state.manual.codMotivos[rowIdx])}" placeholder="1 a 9" oninput="state.manual.codMotivos[${rowIdx}]=this.value;saveToStorage()" onchange="state.manual.codMotivos[${rowIdx}]=this.value;saveToStorage()" /></td>
+          `;
+        }
+        bHtml += `<tr>
+          <td colspan="2" style="padding:0;"><div class="temp-split"><div class="temp-label">${lbl}</div><div class="temp-val"><input class="rat-input mono" style="text-align:center;" readonly value="${esc(val)}" /></div></div></td>
+          ${tempoCells}
+          <td class="motivo-cell">${MOTIVOS[i]}</td>
+        </tr>`;
+      });
+
+      const summary = [
+        'Operador: ' + (cl(f.operador) || '—'),
+        'Turno: ' + (cl(f.turno) || '—'),
+        'Largura: ' + (cl(f.larguraFilme) || '—'),
+        'Espessura: ' + (cl(f.espessuraBoppPet) || '—'),
+        'Código Barras: ' + (cl(f.codigoBarras) || '—'),
+        'Encaixe: ' + (cl(f.encaixeCores) || '—'),
+        'Texto: ' + (cl(f.textoPressao) || '—'),
+        'Riscos/Vinco: ' + (cl(f.riscosVinco) || '—')
+      ].join(' | ');
+      const fullObs = cl(f.observacoes) ? `${cl(f.observacoes)} — ${summary}` : summary;
+
+      bHtml += `
+        <tr>
+          <td colspan="7" rowspan="4" style="vertical-align:top;padding:5px 7px;">
+            <div style="font-size:10px;font-weight:800;">Observações:</div>
+            <div style="margin-top:3px;font-size:10.5px;line-height:1.35;">${esc(fullObs)}</div>
+          </td>
+          <td class="motivo-cell">${MOTIVOS[5]}</td>
+        </tr>
+        <tr><td class="motivo-cell">${MOTIVOS[6]}</td></tr>
+        <tr><td class="motivo-cell">${MOTIVOS[7]}</td></tr>
+        <tr><td class="motivo-cell">${MOTIVOS[8]}</td></tr>
+        <tr>
+          <td colspan="8" style="padding:6px 8px;">
+            <div class="rat-inline">
+              <span>ASSINATURA RESPONSÁVEL PELA LIBERAÇÃO:</span>
+              <input class="rat-input" style="border-bottom:1px solid #94a3b8;max-width:420px;" value="${esc(state.manual.assinatura)}" placeholder="Nome / Assinatura" oninput="state.manual.assinatura=this.value;saveToStorage()" onchange="state.manual.assinatura=this.value;saveToStorage()" />
+            </div>
+          </td>
+        </tr>
+      `;
+      document.getElementById('r-bottom-body').innerHTML = bHtml;
+    }
+
+    function gerarFr094Automatico() {
+      mapAndRenderFr094();
+      saveToStorage();
+      showToast('FR-094 gerado automaticamente');
+    }
+
+    function verFr094() {
+      mapAndRenderFr094();
+      saveToStorage();
+      switchTab('fr094');
+    }
+
+    function exportarImprimirFr094() {
+      mapAndRenderFr094();
+      saveToStorage();
+      switchTab('fr094');
+      setTimeout(() => window.print(), 120);
+    }
+
+    function salvarManual() {
+      saveToStorage();
+      showToast('Dados salvos com sucesso no navegador');
+    }
+
+    function pedirConfirmacaoLimpar() {
+      document.getElementById('confirm-clear-box').style.display = 'flex';
+    }
+    function cancelarLimpar() {
+      document.getElementById('confirm-clear-box').style.display = 'none';
+    }
+    function confirmarLimpar() {
+      state = initialState();
+      saveToStorage();
+      renderFr032Controls();
+      renderFr032Tables();
+      mapAndRenderFr094();
+      cancelarLimpar();
+      showToast('Campos limpos com sucesso');
+    }
+
+    document.querySelectorAll('[data-f]').forEach((el) => {
+      const key = el.getAttribute('data-f');
+      const sync = () => {
+        state.fr032[key] = el.value;
+        saveToStorage();
+      };
+      el.addEventListener('input', sync);
+      el.addEventListener('change', sync);
+    });
+
+    renderFr032Controls();
+    renderFr032Tables();
+    mapAndRenderFr094();
+  </script>
 </body>
 </html>
