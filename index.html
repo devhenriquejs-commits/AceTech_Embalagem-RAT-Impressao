@@ -1,223 +1,1216 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ACETECH - Ler FR-032 PDF → Gerar FR-094</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<style>
-*{box-sizing:border-box;font-family:Arial,sans-serif}
-body{margin:0;background:#eef2f5}
-header{background:#0f2a4a;color:#fff;padding:14px;display:flex;justify-content:space-between;align-items:center}
-.container{max-width:1100px;margin:auto;padding:14px}
-.card{background:#fff;border-radius:12px;padding:16px;margin-bottom:14px;box-shadow:0 2px 10px rgba(0,0,0,.06)}
-h2{margin:0 0 12px;font-size:17px;color:#0f2a4a;border-left:5px solid #f5a800;padding-left:8px}
-.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-label{font-size:12px;font-weight:700;display:block;margin-bottom:4px;color:#444}
-input,select,textarea{width:100%;padding:10px;border:1px solid #ccc;border-radius:8px;font-size:14px;background:#f9f9f9}
-input.editavel,select.editavel,textarea.editavel{background:#fff;border-color:#f5a800}
-textarea{min-height:60px}
-table{width:100%;border-collapse:collapse;display:block;overflow-x:auto}
-th{background:#0f2a4a;color:#fff;font-size:11px;padding:8px;white-space:nowrap}
-td{padding:4px;border:1px solid #ddd} td input{padding:7px;border:0;background:#fff}
-.upload{border:3px dashed #0f2a4a;border-radius:16px;padding:24px;text-align:center;background:#fffbe6;cursor:pointer}
-.upload b{font-size:18px;color:#0f2a4a}
-.upload p{color:#666;font-size:13px}
-.btns{display:flex;gap:10px;flex-wrap:wrap;position:sticky;bottom:0;background:#eef2f5;padding:12px 0}
-button{flex:1;min-width:150px;padding:14px;border:0;border-radius:10px;font-weight:800;cursor:pointer;font-size:14px}
-.primary{background:#f5a800}.blue{background:#0f2a4a;color:#fff}.green{background:#16a34a;color:#fff}.gray{background:#ddd}
-.hidden{display:none}
-#status{padding:12px;border-radius:10px;font-size:13px;display:none;margin-bottom:12px}
-.ok{background:#dcfce7;border:1px solid #16a34a}
-.erro{background:#fee2e2;border:1px solid #ef4444}
-.loading{background:#fef9c3;border:1px solid #f5a800}
-.debug{background:#f1f5f9;border:1px solid #ccc;padding:10px;border-radius:10px;font-size:11px;white-space:pre-wrap;max-height:200px;overflow:auto;display:none}
-@media(max-width:700px){.grid{grid-template-columns:1fr 1fr}}
-@media print{header,.btns,.no-print{display:none!important} body{background:#fff} .container{max-width:100%;padding:0} .card{box-shadow:none;border:1px solid #000;border-radius:0} input,textarea,select{border:0!important}}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ACETECH — IMPORTADOR FR-032 (PDF) → FR-094</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <style>
+    :root {
+      --ace-blue: #0f2a4a;
+      --ace-blue-mid: #173b66;
+      --ace-yellow: #f5a800;
+      --ace-yellow-hover: #ffb703;
+      --ace-green: #15803d;
+      --ace-gray: #475569;
+      --bg-page: #f1f5f9;
+      --text-main: #0f172a;
+      --border-soft: #cbd5e1;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg-page);
+      color: var(--text-main);
+      padding-top: 72px;
+      padding-bottom: 112px;
+    }
+    button, input, textarea { font-family: inherit; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+
+    /* Painel de Entrar */
+    .intro-overlay {
+      position: fixed; inset: 0; z-index: 100; background: #071120;
+      display: flex; align-items: center; justify-content: center; overflow: hidden;
+    }
+    .intro-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+    .intro-scrim {
+      position: absolute; inset: 0; pointer-events: none;
+      background: radial-gradient(circle at 50% 48%, rgba(15,42,74,0.45) 0%, rgba(5,12,24,0.94) 100%);
+    }
+    .intro-content { position: relative; z-index: 10; max-width: 680px; padding: 24px; text-align: center; color: #fff; }
+    .intro-emblem {
+      width: 78px; height: 78px; margin: 0 auto 18px; border-radius: 16px;
+      border: 1px solid rgba(245,168,0,0.5); background: rgba(15,42,74,0.85);
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 0 36px rgba(245,168,0,0.28);
+    }
+    .intro-kicker { font-size: 11px; font-weight: 800; letter-spacing: 0.2em; color: var(--ace-yellow); text-transform: uppercase; margin-bottom: 8px; }
+    .intro-title { margin: 0; font-size: 28px; font-weight: 800; letter-spacing: 0.05em; line-height: 1.25; }
+    .intro-title span { display: block; margin-top: 8px; color: var(--ace-yellow); letter-spacing: 0.16em; }
+    .intro-divider { height: 2px; width: 180px; margin: 18px auto; background: linear-gradient(90deg, #00B4E6, #E6007E, #f5a800, #ffffff); }
+    .intro-sub { margin: 0; font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase; color: #e2e8f0; }
+    .intro-enter-btn {
+      margin-top: 30px; min-height: 54px; padding: 14px 48px; border-radius: 12px;
+      border: 2px solid #ffd166; background: var(--ace-yellow); color: var(--ace-blue);
+      font-size: 16px; font-weight: 800; letter-spacing: 0.2em; cursor: pointer;
+      box-shadow: 0 0 30px rgba(245,168,0,0.45);
+    }
+    .intro-enter-btn:hover { background: var(--ace-yellow-hover); }
+
+    /* Header Fixo */
+    .app-header {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 40;
+      background: var(--ace-blue); color: #fff; border-bottom: 3px solid var(--ace-yellow);
+      box-shadow: 0 2px 8px rgba(15,42,74,0.25);
+    }
+    .header-inner {
+      max-width: 1280px; margin: 0 auto; padding: 10px 16px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .brand-btn {
+      display: flex; align-items: center; gap: 10px; background: none; border: none;
+      color: inherit; cursor: pointer; padding: 0; text-align: left;
+    }
+    .brand-mark {
+      width: 38px; height: 38px; border-radius: 8px; background: #fff;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .brand-kicker { font-size: 10px; font-weight: 800; letter-spacing: 0.16em; color: var(--ace-yellow); }
+    .brand-title { font-size: 15px; font-weight: 800; letter-spacing: 0.02em; }
+    .menu-link {
+      display: inline-flex; align-items: center; gap: 6px; min-height: 38px;
+      padding: 8px 14px; border-radius: 8px; border: 1px solid rgba(245,168,0,0.7);
+      background: var(--ace-blue-mid); color: var(--ace-yellow); text-decoration: none;
+      font-size: 12px; font-weight: 800; white-space: nowrap;
+    }
+    .menu-link:hover { background: #1e4a7f; }
+
+    /* Container Principal */
+    .container { max-width: 1280px; margin: 0 auto; padding: 14px; }
+
+    /* Upload Card */
+    .upload-card {
+      background: #fff; border: 2px dashed rgba(15,42,74,0.35); border-radius: 14px;
+      padding: 18px; margin-bottom: 14px; display: flex; flex-wrap: wrap;
+      align-items: center; justify-content: space-between; gap: 14px;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .upload-card.dragover { border-color: var(--ace-yellow); background: #fffbeb; }
+    .upload-info { display: flex; align-items: flex-start; gap: 12px; flex: 1; min-width: 240px; }
+    .upload-icon {
+      width: 48px; height: 48px; border-radius: 12px; background: var(--ace-blue);
+      color: var(--ace-yellow); display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .upload-title { margin: 0; font-size: 16px; font-weight: 800; color: var(--ace-blue); }
+    .upload-desc { margin: 4px 0 0; font-size: 13px; color: #475569; line-height: 1.4; }
+    .upload-meta {
+      display: none; margin-top: 8px; padding: 5px 10px; border-radius: 8px;
+      background: #f1f5f9; font-size: 11px; font-weight: 800; color: var(--ace-blue);
+    }
+    .upload-btn {
+      min-height: 48px; padding: 12px 22px; border-radius: 12px;
+      border: 2px solid #d99400; background: var(--ace-yellow); color: var(--ace-blue);
+      font-size: 13px; font-weight: 800; cursor: pointer; white-space: nowrap;
+    }
+    .upload-btn:hover { background: var(--ace-yellow-hover); }
+
+    /* Banner visual */
+    .notice-banner {
+      display: none; margin-bottom: 14px; padding: 12px 16px; border-radius: 10px;
+      font-size: 13px; font-weight: 800; text-align: center;
+    }
+    .notice-success { background: #ecfdf5; border: 2px solid #16a34a; color: #065f46; }
+    .notice-warning { background: #fffbeb; border: 2px solid #f59e0b; color: #78350f; }
+    .notice-error { background: #fef2f2; border: 2px solid #dc2626; color: #7f1d1d; }
+
+    /* Cards & Folha FR-094 */
+    .card {
+      background: #fff; border: 1px solid var(--border-soft); border-radius: 14px;
+      padding: 16px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(15,23,42,0.06);
+    }
+    .rat-wrap { overflow-x: auto; }
+    .rat-sheet { min-width: 900px; background: #fff; color: #0f172a; }
+    .rat-table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 11px; }
+    .rat-table th, .rat-table td {
+      border: 1px solid #0f172a; padding: 3px 5px; vertical-align: middle; overflow: hidden;
+    }
+    .rat-th { background: #e2e8f0; font-size: 9px; font-weight: 800; text-align: center; }
+    .rat-banner { background: #f1f5f9; font-size: 10.5px; font-weight: 800; text-align: center; padding: 4px; }
+    .rat-inline { display: flex; align-items: center; gap: 5px; min-width: 0; }
+    .rat-inline span { font-size: 10px; font-weight: 800; white-space: nowrap; flex-shrink: 0; }
+    .rat-input {
+      width: 100%; min-width: 0; border: none; background: transparent; outline: none;
+      color: #0f172a; font-size: 11px; font-weight: 600; padding: 3px 4px;
+    }
+    .rat-input:focus { background: #eff6ff; }
+    .rat-editable { background: #fefce8; }
+    .rat-editable:focus { background: #fef08a; }
+    .temp-split { display: grid; grid-template-columns: 72% 28%; align-items: stretch; width: 100%; }
+    .temp-label {
+      background: #f8fafc; border-right: 1px solid #0f172a; padding: 3px;
+      font-size: 8px; line-height: 1.1; font-weight: 800; text-align: center;
+      display: flex; align-items: center; justify-content: center; overflow: hidden;
+    }
+    .temp-val { display: flex; align-items: center; min-width: 0; }
+    .motivo-cell { font-size: 9px; line-height: 1.15; padding: 2px 5px !important; }
+    .credit-row {
+      display: flex; justify-content: space-between; font-size: 9.5px; color: #64748b; margin-top: 6px;
+    }
+    .chk-box {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 18px; height: 16px; border: 1px solid #0f172a; font-weight: 800; cursor: pointer;
+      background: #fff; padding: 0; font-size: 11px;
+    }
+
+    /* Rodapé Fixo */
+    .fixed-footer {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+      background: rgba(255, 255, 255, 0.96);
+      border-top: 3px solid var(--ace-yellow);
+      box-shadow: 0 -4px 16px rgba(15,42,74,0.14);
+      padding: 10px 12px;
+    }
+    .footer-grid {
+      max-width: 1280px; margin: 0 auto;
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+    }
+    .foot-btn {
+      min-height: 48px; padding: 10px 12px; border-radius: 10px; border: none;
+      font-size: 12px; font-weight: 800; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; text-align: center;
+    }
+    .btn-yellow { background: var(--ace-yellow); color: var(--ace-blue); border: 2px solid #d99400; }
+    .btn-blue { background: var(--ace-blue); color: #fff; }
+    .btn-green { background: var(--ace-green); color: #fff; }
+    .btn-gray { background: var(--ace-gray); color: #fff; }
+
+    @media (max-width: 960px) {
+      .footer-grid { grid-template-columns: 1fr 1fr; }
+      body { padding-bottom: 142px; }
+    }
+    @media (max-width: 560px) {
+      .footer-grid { grid-template-columns: 1fr; }
+      .upload-btn { width: 100%; }
+      body { padding-top: 104px; padding-bottom: 240px; }
+      .intro-title { font-size: 21px; }
+    }
+
+    @media print {
+      @page { size: 297mm 210mm; margin: 0; }
+      html, body {
+        width: 297mm !important; height: 210mm !important; margin: 0 !important; padding: 0 !important;
+        background: #fff !important; overflow: hidden !important;
+        -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;
+      }
+      .no-print, .app-header, .upload-card, .fixed-footer, .intro-overlay, #notice-banner {
+        display: none !important;
+      }
+      .container { max-width: none !important; margin: 0 !important; padding: 0 !important; width: 297mm !important; }
+      .card { border: none !important; box-shadow: none !important; padding: 0 !important; margin: 0 !important; border-radius: 0 !important; }
+      .rat-wrap { overflow: visible !important; }
+      .rat-sheet { width: 287mm !important; min-width: 0 !important; margin: 5mm auto !important; padding: 2mm 3mm !important; }
+      .rat-editable { background: transparent !important; }
+    }
+  </style>
 </head>
 <body>
-<header><div><b>ACETECH</b><br><span style="font-size:12px">LER PDF FR-032 → GERAR FR-094 AUTOMÁTICO</span></div><span>Rev.09 / Rev.00</span></header>
-<div class="container">
+  <!-- Painel de Entrar -->
+  <div id="intro-overlay" class="intro-overlay no-print" role="dialog" aria-modal="true">
+    <canvas id="intro-canvas" class="intro-canvas"></canvas>
+    <div class="intro-scrim"></div>
+    <div class="intro-content">
+      <div class="intro-emblem" aria-hidden="true">
+        <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#f5a800" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="6 9 6 2 18 2 18 9"></polyline>
+          <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+          <rect x="6" y="14" width="12" height="8"></rect>
+        </svg>
+      </div>
+      <div class="intro-kicker">ACETECH EMBALAGENS · FR-032 (PDF) → FR-094</div>
+      <h1 class="intro-title">
+        Relatório de Acompanhamento Técnico/Operacional
+        <span>IMPRESSORA</span>
+      </h1>
+      <div class="intro-divider"></div>
+      <p class="intro-sub">Desenvolvido por Henrique Pereira Lima</p>
+      <button type="button" class="intro-enter-btn" onclick="enterApp()">ENTRAR</button>
+    </div>
+  </div>
 
-<div class="card no-print">
-<h2>1 - ENVIE O PDF DO FR-032 JÁ PREENCHIDO</h2>
-<div class="upload" onclick="document.getElementById('filePdf').click()">
-<b>📤 CLIQUE AQUI E SELECIONE O PDF DO FR-032</b>
-<p>Você não precisa digitar nada. O site vai ler o PDF e preencher o FR-094 sozinho.</p>
-<p id="nomeArquivo" style="font-weight:700;color:#0f2a4a">Nenhum arquivo selecionado ainda</p>
-<input type="file" id="filePdf" accept=".pdf,application/pdf" style="display:none">
-</div>
-<div id="status"></div>
-<div style="display:flex;gap:10px;margin-top:10px">
-<button class="gray" onclick="usarExemplo()">🧪 TESTAR COM EXEMPLO SEM PDF</button>
-<button class="gray" onclick="mostrarTexto()">👁️ VER TEXTO LIDO DO PDF</button>
-</div>
-<div id="debug" class="debug"></div>
-</div>
+  <!-- Header Fixo -->
+  <header class="app-header no-print">
+    <div class="header-inner">
+      <button type="button" class="brand-btn" onclick="showIntro()" title="Voltar ao painel inicial">
+        <div class="brand-mark">
+          <svg width="28" height="22" viewBox="0 0 48 38" fill="none" aria-hidden="true">
+            <path d="M3 31C11.5 18 19 8.5 27.5 4L44 31H32.5L26.5 19.5L15 31H3Z" fill="#B91C1C"></path>
+            <path d="M2 33.5C14 29.5 28 29.5 46 33.5" stroke="#0f2a4a" stroke-width="2.2" stroke-linecap="round"></path>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-kicker">ACETECH EMBALAGENS</div>
+          <div class="brand-title">IMPORTADOR FR-032 (PDF) → FR-094</div>
+        </div>
+      </button>
 
-<div class="card" id="cardRat">
-<h2>2 - FR-094 - RELATÓRIO DE ACOMPANHAMENTO TÉCNICO / OPERACIONAL <span style="color:green;font-size:12px">● PREENCHIDO AUTOMATICAMENTE</span></h2>
-<p style="font-size:12px;color:#666">Campos em amarelo você pode corrigir manualmente se o PDF vier borrado.</p>
-<div class="grid">
-<div><label>CLIENTE</label><input id="r_cliente" class="editavel"></div>
-<div><label>DATA</label><input id="r_data" class="editavel"></div>
-<div><label>PRODUTO</label><input id="r_produto" class="editavel"></div>
-<div><label>OP</label><input id="r_op" class="editavel"></div>
-<div><label>HORA</label><input id="r_hora" class="editavel"></div>
-<div><label>UMIDADE RELATIVA (%)</label><input id="r_umidade" class="editavel"></div>
-<div><label>TEMPERATURA (°C)</label><input id="r_temp_amb" class="editavel"></div>
-<div><label>IMPRESSORA Nº</label><input id="r_impressora" class="editavel"></div>
-<div><label>ADESIVO / GRAMATURA</label><input id="r_gramatura" class="editavel"></div>
-<div><label>VEL. MÁQUINA (M/MIN)</label><input id="r_vel" class="editavel"></div>
-<div><label>PROCESSO</label><input id="r_processo" class="editavel"></div>
-<div><label>SUBSTRATO</label><input id="r_substrato" class="editavel"></div>
-<div><label>ESTRUTURA EMBALAGEM</label><input id="r_estrutura" class="editavel"></div>
-<div><label>OPERADOR</label><input id="r_operador" class="editavel"></div>
-</div>
-<h3>Temperaturas (°C)</h3>
-<div class="grid">
-<div><label>ENTRE CORES</label><input id="r_temp_entre" class="editavel"></div>
-<div><label>FINAL</label><input id="r_temp_final" class="editavel"></div>
-<div><label>CALANDRA</label><input id="r_temp_calandra" class="editavel"></div>
-<div><label>BOBINA</label><input id="r_temp_bobina" class="editavel"></div>
-<div><label>VERSO</label><input id="r_temp_verso" class="editavel"></div>
-</div>
-<h3>Tabela de Cores - Extraída do PDF</h3>
-<table><tr><th>Nº</th><th>COR</th><th>LOTE</th><th>VISCOSIDADE</th><th>SECAGEM</th><th>ANILOX</th><th>FITA DUPLA FACE</th><th>CLICHÊ</th></tr><tbody id="coresRat"></tbody></table>
-<h3>Tempo de Acerto</h3>
-<div class="grid">
-<div><label>INÍCIO</label><input id="r_hora_ini" class="editavel"></div>
-<div><label>TÉRMINO</label><input id="r_hora_fim" class="editavel"></div>
-<div><label>CÓD / MOTIVO</label><select id="r_codigo" class="editavel"><option>1 - Acerto de máquina</option><option>2 - Acerto de cor</option><option>3 - Troca de anilox</option><option>4 - Troca de dupla face</option><option>5 - Troca de tinta</option><option>6 - Aguardando aprovação</option><option>7 - Troca de padrão de cor</option><option>8 - Reacerto de cor</option><option>9 - Outros</option></select></div>
-</div>
-<div style="margin-top:10px"><label>OBSERVAÇÕES - Texto completo lido do PDF</label><textarea id="r_obs" class="editavel"></textarea></div>
-<div style="margin-top:10px"><label>ASSINATURA RESPONSÁVEL</label><input class="editavel" placeholder="Assinar após imprimir"></div>
-</div>
+      <a class="menu-link" href="https://devhenriquejs-commits.github.io/Menu-ComexiImpressao/">
+        ← Voltar ao Menu
+      </a>
+    </div>
+  </header>
 
-<div class="btns no-print">
-<button class="green" onclick="window.print()">🖨️ IMPRIMIR / SALVAR FR-094 EM PDF</button>
-<button class="blue" onclick="baixarHTML()">⬇️ BAIXAR FR-094</button>
-<button class="gray" onclick="location.reload()">🔄 ENVIAR OUTRO PDF</button>
-</div>
-<p class="no-print" style="text-align:center;font-size:12px;color:#666">Dica: na janela de impressão, em "Destino" escolha "Salvar como PDF"</p>
-</div>
+  <input id="pdf-file-input" type="file" accept=".pdf,application/pdf" style="display:none;" />
 
-<script>
-pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-let textoPDF = '';
-const ratEl = document.getElementById('coresRat');
-for(let i=1;i<=10;i++){ ratEl.innerHTML += `<tr><td style="text-align:center">${i}</td><td><input id="r_cor_${i}" class="editavel"></td><td><input id="r_lote_${i}" class="editavel"></td><td><input id="r_visc_${i}" class="editavel"></td><td><input id="r_sec_${i}" class="editavel"></td><td><input id="r_anilox_${i}" class="editavel"></td><td><input id="r_dupla_${i}" class="editavel"></td><td><input id="r_cliche_${i}" class="editavel"></td></tr>`; }
-function v(id){return document.getElementById(id)?.value||''}
-function s(id,val){let e=document.getElementById(id); if(e && val) e.value = val.trim ? val.trim() : val}
-function showStatus(msg, tipo){let el=document.getElementById('status'); el.style.display='block'; el.className=tipo; el.innerHTML=msg;}
-function mostrarTexto(){let d=document.getElementById('debug'); d.style.display = d.style.display==='none'?'block':'none'; d.textContent = textoPDF || 'Nenhum PDF lido ainda. Envie o PDF do FR-032.';}
+  <main class="container">
+    <!-- Upload PDF FR-032 -->
+    <section id="drop-zone" class="upload-card no-print">
+      <div class="upload-info">
+        <div class="upload-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <path d="M12 18v-6"></path>
+            <path d="m9 15 3-3 3 3"></path>
+          </svg>
+        </div>
+        <div>
+          <h2 class="upload-title">Enviar PDF do FR-032 Preenchido</h2>
+          <p class="upload-desc">
+            Envie ou arraste o arquivo PDF do <strong>FR-032 (Pág 1 e Pág 2)</strong>. O site lê automaticamente com <strong>PDF.js</strong> e preenche o <strong>FR-094</strong> abaixo.
+          </p>
+          <div id="upload-meta" class="upload-meta"></div>
+        </div>
+      </div>
 
-document.getElementById('filePdf').addEventListener('change', async function(e){
-  let file = e.target.files[0]; if(!file) return;
-  document.getElementById('nomeArquivo').textContent = '📄 ' + file.name;
-  showStatus('⏳ Lendo PDF do FR-032... aguarde 2 segundos...','loading');
-  try{
-    let buffer = await file.arrayBuffer();
-    let pdf = await pdfjsLib.getDocument({data: buffer}).promise;
-    textoPDF = '';
-    for(let p=1; p<=pdf.numPages; p++){
-      let page = await pdf.getPage(p);
-      let content = await page.getTextContent();
-      let txt = content.items.map(it=>it.str).join(' ');
-      textoPDF += '\n--- PÁGINA '+p+' ---\n' + txt;
+      <button type="button" id="btn-pick-pdf" class="upload-btn" onclick="abrirSeletorPdf()">
+        SELECIONAR PDF FR-032
+      </button>
+    </section>
+
+    <div id="notice-banner" class="notice-banner no-print" role="alert"></div>
+
+    <!-- FOLHA FR-094 PREENCHIDA -->
+    <div id="aba-rat">
+      <section class="card">
+        <div class="no-print" style="background:#fef3c7;border:1px solid #f5a800;border-radius:8px;padding:8px 12px;margin-bottom:12px;font-size:12px;font-weight:700;color:#0f2a4a;">
+          FR-094 Preenchido Automaticamente pelo PDF do FR-032 — Confira ou complete qualquer campo antes de imprimir/salvar em PDF.
+        </div>
+        <div class="rat-wrap">
+          <div id="rat-sheet" class="rat-sheet">
+            <table class="rat-table">
+              <colgroup>
+                <col style="width:5%" />
+                <col style="width:15%" />
+                <col style="width:13%" />
+                <col style="width:11%" />
+                <col style="width:9%" />
+                <col style="width:17%" />
+                <col style="width:15%" />
+                <col style="width:15%" />
+              </colgroup>
+              <tbody>
+                <tr>
+                  <td colspan="2" style="text-align:center;padding:6px;">
+                    <div style="display:inline-flex;align-items:center;gap:6px;text-align:left;">
+                      <svg width="28" height="22" viewBox="0 0 48 38" fill="none" aria-hidden="true">
+                        <path d="M3 31C11.5 18 19 8.5 27.5 4L44 31H32.5L26.5 19.5L15 31H3Z" fill="#B91C1C"></path>
+                        <path d="M2 33.5C14 29.5 28 29.5 46 33.5" stroke="#0f172a" stroke-width="2" stroke-linecap="round"></path>
+                      </svg>
+                      <div>
+                        <div style="font-weight:800;font-size:12px;">ACETECH</div>
+                        <div style="font-size:7px;letter-spacing:0.22em;font-weight:700;color:#475569;">EMBALAGENS</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td colspan="5" style="text-align:center;font-weight:800;font-size:14px;">
+                    RELATÓRIO DE ACOMPANHAMENTO TÉCNICO/OPERACIONAL
+                  </td>
+                  <td class="mono" style="text-align:center;font-weight:800;">
+                    <div>FR - 094</div>
+                    <div>Rev.00</div>
+                  </td>
+                </tr>
+                <tr>
+                  <td colspan="6"><div class="rat-inline"><span>CLIENTE:</span><input id="r-cliente" class="rat-input" data-r="cliente" /></div></td>
+                  <td colspan="2"><div class="rat-inline"><span>DATA:</span><input id="r-data" class="rat-input mono" data-r="data" /></div></td>
+                </tr>
+                <tr>
+                  <td colspan="6"><div class="rat-inline"><span>PRODUTO:</span><input id="r-produto" class="rat-input" data-r="produto" /></div></td>
+                  <td colspan="2"><div class="rat-inline"><span>OP:</span><input id="r-op" class="rat-input mono" data-r="op" /></div></td>
+                </tr>
+                <tr><td colspan="8" class="rat-banner">CONDIÇÕES AMBIENTAIS</td></tr>
+                <tr>
+                  <td colspan="2"><div class="rat-inline"><span>HORA:</span><input id="r-hora" class="rat-input mono" data-r="hora" /></div></td>
+                  <td colspan="3"><div class="rat-inline"><span>UMIDADE (%):</span><input id="r-umidade" class="rat-input mono" data-r="umidade" /></div></td>
+                  <td colspan="3"><div class="rat-inline"><span>TEMPERATURA (°C):</span><input id="r-temp" class="rat-input mono" data-r="temperatura" /></div></td>
+                </tr>
+                <tr><td colspan="8" class="rat-banner">PROCESSO</td></tr>
+                <tr>
+                  <td colspan="5"><div class="rat-inline"><span>ESTRUTURA:</span><input id="r-estrutura" class="rat-input" data-r="estrutura" /></div></td>
+                  <td colspan="3"><div class="rat-inline"><span>VEL. MÁQUINA:</span><input id="r-vel" class="rat-input mono" data-r="velMaquina" /></div></td>
+                </tr>
+                <tr>
+                  <td colspan="4"><div class="rat-inline"><span>IMPRESSORA Nº:</span><input id="r-impressora" class="rat-input" data-r="impressoraNo" /></div></td>
+                  <td colspan="4"><div class="rat-inline"><span>GRAMATURA:</span><input id="r-gramatura" class="rat-input" data-r="gramatura" /></div></td>
+                </tr>
+                <tr>
+                  <td colspan="5"><div class="rat-inline"><span>SUBSTRATO:</span><input id="r-substrato" class="rat-input" data-r="substrato" /></div></td>
+                  <td colspan="3">
+                    <div style="display:flex;align-items:center;justify-content:space-between;font-size:10px;font-weight:800;">
+                      <span>PROCESSO:</span>
+                      <span><button type="button" id="r-chk-int" class="chk-box" onclick="toggleProcesso('INTERNO')"></button> INTERNO</span>
+                      <span><button type="button" id="r-chk-ext" class="chk-box" onclick="toggleProcesso('EXTERNO')"></button> EXTERNO</span>
+                    </div>
+                  </td>
+                </tr>
+                <tr class="rat-th">
+                  <th>Nº</th><th>COR</th><th>LOTE</th><th>VISCOSIDADE</th><th>SECAGEM</th><th>ANILOX</th><th>FITA DUPLA FACE</th>
+                  <th style="background:#fef3c7;">CLICHÊ</th>
+                </tr>
+              </tbody>
+              <tbody id="r-stations-body"></tbody>
+              <tbody id="r-bottom-body"></tbody>
+            </table>
+            <div class="credit-row">
+              <span>AceTech Embalagens · FR-094 Rev.00</span>
+              <span>Desenvolvido por Henrique Pereira Lima</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Rodapé Fixo -->
+  <footer class="fixed-footer no-print">
+    <div class="footer-grid">
+      <button type="button" class="foot-btn btn-yellow" onclick="abrirSeletorPdf()">
+        ENVIAR PDF FR-032
+      </button>
+      <button type="button" class="foot-btn btn-green" onclick="imprimirRat()">
+        IMPRIMIR / SALVAR PDF DO FR-094
+      </button>
+      <button type="button" class="foot-btn btn-gray" onclick="baixarHTML()">
+        BAIXAR FR-094 EM ARQUIVO
+      </button>
+      <button type="button" class="foot-btn btn-blue" onclick="limparTudo()">
+        LIMPAR
+      </button>
+    </div>
+  </footer>
+
+  <script>
+    if (window.pdfjsLib) {
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+        'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
     }
-    preencherRAT(textoPDF);
-    showStatus('✅ <b>PDF lido com sucesso!</b> FR-094 preenchido automaticamente. Confira os campos em amarelo e clique em IMPRIMIR.','ok');
-    document.getElementById('debug').textContent = textoPDF;
-  }catch(err){ showStatus('❌ Erro ao ler PDF: '+err.message+' - Tente outro PDF ou use o botão TESTAR COM EXEMPLO','erro'); }
-});
 
-function pegarDepois(texto, chaves){
-  let upper = texto.toUpperCase();
-  for(let chave of chaves){
-    let idx = upper.indexOf(chave.toUpperCase());
-    if(idx!==-1){
-      let resto = texto.substring(idx+chave.length, idx+chave.length+60).replace(/[:\-]/,'').trim();
-      // pega até 2 palavras ou número
-      let m = resto.match(/^([A-Za-z0-9À-Úà-ú\.\,\/\(\)\- ]{2,40})/);
-      if(m) return m[1].split('  ')[0].trim();
+    const STORAGE_KEY = 'acetech_pdf_fr094_standalone_v1';
+    const INTRO_KEY = 'acetech_fr032_intro_seen_v1';
+    const MOTIVOS = [
+      '1 - Acerto de máquina', '2 - Acerto de cor', '3 - Troca de anilox',
+      '4 - Troca de dupla face', '5 - Troca de tinta', '6 - Aguardando aprovação',
+      '7 - Troca de padrão de cor', '8 - Reacerto de cor', '9 - Outros'
+    ];
+    const TEMPLATE_NOISE = new Set([
+      'ACETECH', 'EMBALAGENS', 'CONTROLE DE PROCESSO E INSPEÇÃO - IMPRESSÃO',
+      'CONTROLE DE PROCESSO E INSPECAO - IMPRESSAO',
+      'CONTROLE DE ACOMPANHAMENTO CASA DE TINTA E OPERACIONAL',
+      'FR-032', 'PÁG 1/2', 'PAG 1/2', 'PÁG 2/2', 'PAG 2/2',
+      'O.P:', 'O.P', 'OP:', 'CLIENTE:', 'CLIENTE', 'ITEM :', 'ITEM:', 'ITEM',
+      'OPERADOR:', 'OPERADOR', 'PRODUTO:', 'PRODUTO', 'DATA:', 'DATA',
+      'TURNO:', 'TURNO', 'IMPRESSORA:', 'IMPRESSORA', 'IMPRESSÃO:', 'IMPRESSAO:',
+      'COMEXI GRANDES FORMATOS', 'COMEXI GRANDES', 'FORMATOS', 'COMEXI', 'FLEXOTEC',
+      'COMEXI FLEXOTEC', 'CARNEVALLI', 'INTERNA', 'EXTERNA', 'POSIÇÃO', 'POSICAO',
+      'COR', 'ANILOX', 'DUPLA FACE', 'DENSIDADE DELTA E', 'VISCOSIDADE', 'SECAGEM',
+      'TEMPERATURA', 'VALOR ENCONTRADO', 'TAMBOR', 'CENTRAL', 'TAMBOR CENTRAL',
+      'ENTRE CORES', 'FINAL', 'CALANDRA', 'VELOC. TRABALHO', 'CAMISA UTILIZADA:',
+      'FOI UTILIZADO RECURSO:', 'SIM', 'NÃO', 'NAO', 'HORÁRIO', 'HORARIO',
+      'FORNECEDOR', 'LOTE TINTA', 'DELTA CASA TINTA', 'DELTA MAQUINA',
+      'REPOSIÇÃO', 'REPOSICAO', 'N°', 'Nº', 'BOBINAS', 'NOVO -', 'GMG/AMOSTRA',
+      'REPETIÇÃO - CARTELA', 'BOB 1', 'BOB 2', 'BOB 3', 'BOB 4', 'BOB 5', 'BOB 6', 'BOB 7',
+      'MM', 'TRENA', 'ESPESSIMETRO', 'BOPP/PET', 'TODAS AS BOBINAS', 'PRIMEIRA BOBINA',
+      'LADO/VISUAL', 'LEITOR DE BARRAS', 'VISUAL', 'FITA 3M', 'DORSO UNHA', 'OK', 'NOK',
+      'LARGURA DO FILME', 'ESPESSURA', 'APROVAÇÃO:', 'LÍDER/OPERADOR',
+      'ASSINATURA RESPONSÁVEL PELA LIBERAÇÃO BOBINAS', '1', '2', '3', '4', '5', '6', '7', '8'
+    ]);
+
+    function todayBr() {
+      const n = new Date();
+      return String(n.getDate()).padStart(2, '0') + '/' + String(n.getMonth() + 1).padStart(2, '0') + '/' + n.getFullYear();
     }
-  } return '';
-}
-function pegarNumero(texto, palavras){
-  for(let p of palavras){
-    let re = new RegExp(p+'[^0-9]{0,10}([0-9]+[\\.,]?[0-9]*)','i');
-    let m = texto.match(re);
-    if(m) return m[1];
-  } return '';
-}
-function preencherRAT(texto){
-  let t = texto.replace(/\s+/g,' ');
-  // Cabeçalho
-  s('r_cliente', pegarDepois(t, ['CLIENTE:','CLIENTE']));
-  s('r_op', pegarNumero(t, ['O\\.P','OP']));
-  s('r_produto', pegarDepois(t, ['ITEM','PRODUTO:','PRODUTO']));
-  s('r_operador', pegarDepois(t, ['OPERADOR:','OPERADOR']));
-  s('r_data', (t.match(/\d{2}\/\d{2}\/\d{4}/)||[''])[0]);
-  s('r_hora', (t.match(/\d{2}:\d{2}/)||[''])[0]);
-  s('r_hora_ini', (t.match(/\d{2}:\d{2}/)||[''])[0]);
-  // Impressora
-  if(t.toUpperCase().includes('CARNEVALLI')) s('r_impressora','CARNEVALLI');
-  else if(t.toUpperCase().includes('GRANDES FORMATOS')) s('r_impressora','COMEXI GRANDES FORMATOS');
-  else if(t.toUpperCase().includes('FLEXOTEC')) s('r_impressora','COMEXI FLEXOTEC');
-  else if(t.toUpperCase().includes('COMEXI')) s('r_impressora','COMEXI');
-  // Processo
-  if(t.toUpperCase().includes('INTERNO')) s('r_processo','INTERNO');
-  if(t.toUpperCase().includes('EXTERNO')) s('r_processo','EXTERNO');
-  // Velocidade / Temperaturas / Umidade
-  s('r_vel', pegarNumero(t, ['VEL','VELOC']));
-  s('r_umidade', pegarNumero(t, ['UMIDADE']));
-  s('r_temp_amb', pegarNumero(t, ['TEMPERATURA']));
-  s('r_temp_entre', pegarNumero(t, ['ENTRE CORES']));
-  s('r_temp_calandra', pegarNumero(t, ['CALANDRA']));
-  s('r_temp_final', pegarNumero(t, ['SECAGEM FINAL','FINAL']));
-  s('r_temp_bobina', pegarNumero(t, ['BOBINA']));
-  s('r_temp_verso', pegarNumero(t, ['VERSO']));
-  s('r_substrato', pegarDepois(t, ['SUBSTRATO']));
-  s('r_estrutura', pegarDepois(t, ['ESTRUTURA']));
-  s('r_gramatura', pegarNumero(t, ['GRAMATURA','ADESIVO']));
-  // Cores - tenta achar nomes comuns de cores no texto
-  let coresPossiveis = ['CYAN','MAGENTA','AMARELO','PRETO','BRANCO','VERMELHO','AZUL','VERDE','LARANJA','ROSA','CINZA','MARROM','VIOLETA','DOURADO','PRATA','TRANSPARENTE'];
-  let achadas = [];
-  coresPossiveis.forEach(c=>{ if(t.toUpperCase().includes(c)) achadas.push(c); });
-  achadas.slice(0,10).forEach((c,i)=>{
-    s('r_cor_'+(i+1), c);
-  });
-  // Lote / Anilox / Viscosidade genéricos - pega todos os números de LOTE
-  let lotes = [...t.matchAll(/LOTE[^0-9]{0,5}([A-Z0-9\-]{3,15})/gi)].map(m=>m[1]);
-  lotes.slice(0,10).forEach((l,i)=> s('r_lote_'+(i+1), l));
-  let anilox = [...t.matchAll(/ANILOX[^0-9]{0,10}([0-9]{2,4})/gi)].map(m=>m[1]);
-  anilox.slice(0,10).forEach((a,i)=> s('r_anilox_'+(i+1), a));
-  let visc = [...t.matchAll(/VISCOSIDADE[^0-9]{0,10}([0-9]+[\\.,]?[0-9]*)/gi)].map(m=>m[1]);
-  visc.slice(0,10).forEach((vv,i)=> s('r_visc_'+(i+1), vv));
-  // Obs com texto completo resumido
-  s('r_obs', 'DADOS LIDOS DO PDF FR-032:\n' + t.substring(0,800));
-  // Salva
-  let dados={}; document.querySelectorAll('input,select,textarea').forEach(e=>{if(e.id) dados[e.id]=e.value});
-  localStorage.setItem('acetech_pdf_v1', JSON.stringify(dados));
-  window.scrollTo({top: document.getElementById('cardRat').offsetTop - 10, behavior:'smooth'});
-}
-function usarExemplo(){
-  textoPDF = 'CLIENTE: TESTE EXEMPLO O.P: 12345 ITEM: EMBALAGEM TESTE OPERADOR: JOAO VEL. 180 M/MIN IMPRESSORA COMEXI FLEXOTEC INTERNO UMIDADE 55 TEMPERATURA 24 ENTRE CORES 45 CALANDRA 50 SECAGEM FINAL 60 BOBINA 40 VERSO 35 LOTE ABC123 ANILOX 140 VISCOSIDADE 22 CYAN MAGENTA AMARELO PRETO';
-  document.getElementById('nomeArquivo').textContent = '📄 EXEMPLO - FR-032 de teste';
-  preencherRAT(textoPDF);
-  showStatus('✅ <b>Exemplo carregado!</b> Agora você vê como o FR-094 fica preenchido. Agora é só enviar seu PDF real.','ok');
-}
-function baixarHTML(){
-  let html = '<html><head><meta charset="UTF-8"><title>FR-094 '+v('r_op')+'</title></head><body>'+document.getElementById('cardRat').innerHTML+'</body></html>';
-  let blob = new Blob([html],{type:'text/html'});
-  let a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='FR-094_OP_'+v('r_op')+'.html'; a.click();
-}
-window.onload=()=>{
-  let d=JSON.parse(localStorage.getItem('acetech_pdf_v1')||'{}');
-  for(let k in d){let el=document.getElementById(k); if(el) el.value=d[k];}
-}
-</script>
+
+    function initialState() {
+      return {
+        cliente: '', data: todayBr(), produto: '', op: '', hora: '',
+        umidade: '', temperatura: '', impressoraNo: '', gramatura: '',
+        velMaquina: '', processo: '', substrato: '', estrutura: '',
+        temperaturas: { entreCores: '', final: '', calandra: '', bobina: '', verso: '' },
+        stations: Array.from({ length: 10 }, (_, i) => ({
+          numero: i + 1, cor: '', lote: '', viscosidade: '', secagem: '', anilox: '', fitaDuplaFace: '', cliche: ''
+        })),
+        tempoAcerto: Array.from({ length: 4 }, () => ({ inicio: '', termino: '', codMotivo: '' })),
+        observacoes: '',
+        assinaturaResponsavel: ''
+      };
+    }
+
+    let state = initialState();
+
+    /* Intro Animation */
+    (function () {
+      const ov = document.getElementById('intro-overlay');
+      try { if (sessionStorage.getItem(INTRO_KEY) === 'true') { ov.style.display = 'none'; return; } } catch (_) {}
+      const cv = document.getElementById('intro-canvas');
+      const ctx = cv && cv.getContext('2d');
+      if (!ctx) return;
+      let w = window.innerWidth, h = window.innerHeight;
+      const res = () => { w = cv.width = window.innerWidth; h = cv.height = window.innerHeight; };
+      res(); window.addEventListener('resize', res);
+      const cols = ['rgba(0,180,230,0.55)', 'rgba(230,0,126,0.52)', 'rgba(245,168,0,0.58)', 'rgba(15,42,74,0.85)'];
+      const blobs = Array.from({ length: 8 }, (_, i) => ({ c: cols[i % 4], a: i * 0.9 }));
+      let t = 0;
+      (function loop() {
+        if (ov.style.display === 'none') return;
+        t += 0.015;
+        ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = 'rgba(7,17,32,0.28)'; ctx.fillRect(0, 0, w, h);
+        ctx.globalCompositeOperation = 'screen';
+        blobs.forEach((b, i) => {
+          const bx = w / 2 + Math.cos(t * (i % 2 ? 1 : -1) + b.a) * w * 0.17;
+          const by = h / 2 + Math.sin(t * 1.15 + b.a) * h * 0.14;
+          const r = Math.min(w, h) * 0.22;
+          const g = ctx.createRadialGradient(bx, by, 10, bx, by, r);
+          g.addColorStop(0, b.c); g.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = g; ctx.beginPath(); ctx.arc(bx, by, r, 0, Math.PI * 2); ctx.fill();
+        });
+        requestAnimationFrame(loop);
+      })();
+    })();
+
+    function enterApp() {
+      try { sessionStorage.setItem(INTRO_KEY, 'true'); } catch (_) {}
+      document.getElementById('intro-overlay').style.display = 'none';
+    }
+    function showIntro() {
+      try { sessionStorage.removeItem(INTRO_KEY); } catch (_) {}
+      document.getElementById('intro-overlay').style.display = 'flex';
+    }
+
+    function salvar() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+    }
+
+    function showNotice(type, msg) {
+      const el = document.getElementById('notice-banner');
+      el.textContent = msg;
+      el.className = 'notice-banner no-print ' + (type === 'error' ? 'notice-error' : type === 'warning' ? 'notice-warning' : 'notice-success');
+      el.style.display = 'block';
+      clearTimeout(window.__noticeTimer);
+      window.__noticeTimer = setTimeout(() => { el.style.display = 'none'; }, 6500);
+    }
+
+    function esc(v) {
+      return String(v || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function abrirSeletorPdf() {
+      document.getElementById('pdf-file-input').click();
+    }
+
+    function toggleProcesso(val) {
+      state.processo = state.processo === val ? '' : val;
+      renderRat();
+      salvar();
+    }
+
+    function renderRat() {
+      document.querySelectorAll('[data-r]').forEach((el) => {
+        el.value = state[el.getAttribute('data-r')] || '';
+      });
+      document.getElementById('r-chk-int').textContent = state.processo === 'INTERNO' ? 'X' : '';
+      document.getElementById('r-chk-ext').textContent = state.processo === 'EXTERNO' ? 'X' : '';
+
+      document.getElementById('r-stations-body').innerHTML = state.stations.map((st, idx) => `
+        <tr>
+          <td class="mono" style="text-align:center;font-weight:800;">${st.numero}</td>
+          <td><input class="rat-input" value="${esc(st.cor)}" oninput="state.stations[${idx}].cor=this.value;salvar()" /></td>
+          <td><input class="rat-input mono" value="${esc(st.lote)}" oninput="state.stations[${idx}].lote=this.value;salvar()" /></td>
+          <td><input class="rat-input mono" style="text-align:center;" value="${esc(st.viscosidade)}" oninput="state.stations[${idx}].viscosidade=this.value;salvar()" /></td>
+          <td><input class="rat-input mono" style="text-align:center;" value="${esc(st.secagem)}" oninput="state.stations[${idx}].secagem=this.value;salvar()" /></td>
+          <td><input class="rat-input mono" style="text-align:center;" value="${esc(st.anilox)}" oninput="state.stations[${idx}].anilox=this.value;salvar()" /></td>
+          <td><input class="rat-input" value="${esc(st.fitaDuplaFace)}" oninput="state.stations[${idx}].fitaDuplaFace=this.value;salvar()" /></td>
+          <td class="rat-editable"><input class="rat-input mono" style="text-align:center;" value="${esc(st.cliche)}" placeholder="Clichê" oninput="state.stations[${idx}].cliche=this.value;salvar()" /></td>
+        </tr>
+      `).join('');
+
+      const temps = [
+        ['ENTRE CORES', 'entreCores'],
+        ['FINAL', 'final'],
+        ['CALANDRA', 'calandra'],
+        ['BOBINA', 'bobina'],
+        ['VERSO', 'verso']
+      ];
+
+      let bHtml = `<tr class="rat-th"><th colspan="2">TEMPERATURAS (°C)</th><th colspan="5">CONTROLE DO TEMPO DE ACERTO</th><th>CÓDIGOS/MOTIVOS</th></tr>`;
+      temps.forEach(([lbl, key], i) => {
+        let tempoCells = '';
+        if (i === 0) {
+          tempoCells = `<td colspan="2" class="rat-th">INÍCIO</td><td colspan="2" class="rat-th">TÉRMINO</td><td class="rat-th" style="background:#fef3c7;">CÓD/MOTIVO</td>`;
+        } else {
+          const rIdx = i - 1;
+          const item = state.tempoAcerto[rIdx] || { inicio: '', termino: '', codMotivo: '' };
+          tempoCells = `
+            <td colspan="2"><input class="rat-input mono" style="text-align:center;" value="${esc(item.inicio)}" oninput="state.tempoAcerto[${rIdx}].inicio=this.value;salvar()" /></td>
+            <td colspan="2"><input class="rat-input mono" style="text-align:center;" value="${esc(item.termino)}" oninput="state.tempoAcerto[${rIdx}].termino=this.value;salvar()" /></td>
+            <td class="rat-editable"><input class="rat-input mono" style="text-align:center;font-weight:800;" value="${esc(item.codMotivo)}" placeholder="1 a 9" oninput="state.tempoAcerto[${rIdx}].codMotivo=this.value;salvar()" /></td>
+          `;
+        }
+        bHtml += `<tr>
+          <td colspan="2" style="padding:0;"><div class="temp-split"><div class="temp-label">${lbl}</div><div class="temp-val"><input class="rat-input mono" style="text-align:center;" value="${esc(state.temperaturas[key])}" oninput="state.temperaturas.${key}=this.value;salvar()" /></div></div></td>
+          ${tempoCells}
+          <td class="motivo-cell">${MOTIVOS[i]}</td>
+        </tr>`;
+      });
+
+      bHtml += `
+        <tr>
+          <td colspan="7" rowspan="4" style="vertical-align:top;padding:5px 7px;">
+            <div style="font-size:10px;font-weight:800;">Observações:</div>
+            <textarea rows="3" style="width:100%;border:none;background:transparent;resize:none;font-size:10.5px;line-height:1.35;margin-top:3px;outline:none;" oninput="state.observacoes=this.value;salvar()">${esc(state.observacoes)}</textarea>
+          </td>
+          <td class="motivo-cell">${MOTIVOS[5]}</td>
+        </tr>
+        <tr><td class="motivo-cell">${MOTIVOS[6]}</td></tr>
+        <tr><td class="motivo-cell">${MOTIVOS[7]}</td></tr>
+        <tr><td class="motivo-cell">${MOTIVOS[8]}</td></tr>
+        <tr>
+          <td colspan="8" style="padding:6px 8px;">
+            <div class="rat-inline">
+              <span>ASSINATURA RESPONSÁVEL:</span>
+              <input class="rat-input" style="border-bottom:1px solid #94a3b8;max-width:420px;" value="${esc(state.assinaturaResponsavel)}" placeholder="Nome / Assinatura" oninput="state.assinaturaResponsavel=this.value;salvar()" />
+            </div>
+          </td>
+        </tr>
+      `;
+      document.getElementById('r-bottom-body').innerHTML = bHtml;
+    }
+
+    function normalizeKey(s) {
+      return String(s || '').trim().toUpperCase().replace(/\s+/g, ' ');
+    }
+
+    function isNoise(s) {
+      const k = normalizeKey(s);
+      return !k || TEMPLATE_NOISE.has(k);
+    }
+
+    function stripLeading(text, patterns) {
+      let out = String(text || '').trim();
+      (patterns || []).forEach((re) => { out = out.replace(re, '').trim(); });
+      return out;
+    }
+
+    function itemCenterX(it, colWidthHint) {
+      const w = it.x2 - it.x;
+      if (it.source === 'ann' && w > (colWidthHint || 180) * 1.15) return it.x + 4;
+      return w > 0 ? (it.x + it.x2) / 2 : it.x + 2;
+    }
+
+    function itemCenterY(it) {
+      if (it.source === 'ann') return it.y;
+      return it.y - Math.max(1.8, Math.min(4.5, (it.h || 8) * 0.28));
+    }
+
+    function dedupeStrings(arr) {
+      const out = [];
+      for (const v of arr) {
+        const t = String(v || '').trim();
+        if (!t || isNoise(t)) continue;
+        const norm = normalizeKey(t);
+        if (!out.some((p) => normalizeKey(p) === norm)) out.push(t);
+      }
+      return out.join(' ').trim();
+    }
+
+    function collectBox(items, xMin, xMax, yMin, yMax, stripRes) {
+      const colW = Math.max(30, xMax - xMin);
+      const hits = items
+        .filter((it) => {
+          const cx = itemCenterX(it, colW);
+          const cy = itemCenterY(it);
+          return cx >= xMin && cx <= xMax && ((it.y >= yMin && it.y <= yMax) || (cy >= yMin && cy <= yMax));
+        })
+        .sort((a, b) => (a.y - b.y) || (a.x - b.x));
+      return dedupeStrings(hits.map((h) => stripLeading(h.str, stripRes)));
+    }
+
+    function findAnchor(items, re, yMin, yMax, xMin, xMax) {
+      return items.find((it) => it.y >= (yMin ?? 0) && it.y <= (yMax ?? 600) && it.x >= (xMin ?? 0) && it.x <= (xMax ?? 850) && re.test(it.str.trim()));
+    }
+
+    function hasMark(items, xMin, xMax, yMin, yMax) {
+      return items.some((it) => {
+        const cx = (it.x + it.x2) / 2;
+        if (cx < xMin || cx > xMax || it.y < yMin || it.y > yMax) return false;
+        const s = it.str.trim().toUpperCase();
+        return s === 'X' || s === '✓' || s === '✔' || s === 'SIM' || s === 'ON' || s === 'YES';
+      });
+    }
+
+    function splitFieldFromLine(items, labelRe, stopItemRe, stopSplitRe, yMin, yMax, xMax) {
+      const anchor = findAnchor(items, labelRe, yMin, yMax);
+      if (!anchor) return '';
+      const same = anchor.str.match(/:\s*(.+)$/);
+      if (same && same[1].trim() && !isNoise(same[1])) {
+        const val = same[1].split(stopSplitRe)[0].trim();
+        if (val && !isNoise(val)) return val;
+      }
+      const right = items
+        .filter((it) => it !== anchor && Math.abs(it.y - anchor.y) <= 6 && it.x >= anchor.x2 - 2 && it.x < (xMax || 840))
+        .sort((a, b) => a.x - b.x);
+      const parts = [];
+      for (const it of right) {
+        const t = it.str.trim();
+        if (stopItemRe.test(t)) break;
+        if (!isNoise(t)) parts.push(t);
+      }
+      return dedupeStrings(parts);
+    }
+
+    async function extractPageGrid(page, vp, sx, sy) {
+      const hSegs = [], vSegs = [];
+      try {
+        const ops = await page.getOperatorList();
+        const constructOp = window.pdfjsLib && window.pdfjsLib.OPS ? window.pdfjsLib.OPS.constructPath : null;
+        if (!constructOp) return { hSegs, vSegs };
+        for (let i = 0; i < ops.fnArray.length; i++) {
+          if (ops.fnArray[i] !== constructOp) continue;
+          const bbox = ops.argsArray[i] && ops.argsArray[i][2];
+          if (!bbox || bbox.length < 4) continue;
+          const [vx1, vy1] = vp.convertToViewportPoint(bbox[0], bbox[1]);
+          const [vx2, vy2] = vp.convertToViewportPoint(bbox[2], bbox[3]);
+          const x1 = Math.min(vx1, vx2) * sx, x2 = Math.max(vx1, vx2) * sx;
+          const y1 = Math.min(vy1, vy2) * sy, y2 = Math.max(vy1, vy2) * sy;
+          if (Math.abs(y2 - y1) <= 2 && x2 - x1 >= 15) hSegs.push({ y: (y1 + y2) / 2, x1, x2 });
+          if (Math.abs(x2 - x1) <= 2 && y2 - y1 >= 8) vSegs.push({ x: (x1 + x2) / 2, y1, y2 });
+        }
+      } catch (_) {}
+      return { hSegs, vSegs };
+    }
+
+    function uniqueSorted(nums, tol) {
+      const sorted = [...nums].sort((a, b) => a - b);
+      const out = [];
+      for (const n of sorted) {
+        if (!out.length || n - out[out.length - 1] > tol) out.push(n);
+      }
+      return out;
+    }
+
+    function getVDividersAtY(grid, y) {
+      return uniqueSorted(grid.vSegs.filter((s) => s.y1 <= y + 1 && s.y2 >= y - 1).map((s) => s.x), 2.5);
+    }
+
+    function getHLinesBetween(grid, yMin, yMax, minSpan) {
+      return uniqueSorted(grid.hSegs.filter((s) => s.y >= yMin && s.y <= yMax && (s.x2 - s.x1) >= (minSpan || 200)).map((s) => s.y), 2.0);
+    }
+
+    function buildRowBounds(vectorLines, anchors, defaultStep, isCenteredLabel) {
+      if (vectorLines.length === 9) {
+        return Array.from({ length: 8 }, (_, i) => ({ top: vectorLines[i], bot: vectorLines[i + 1], mid: (vectorLines[i] + vectorLines[i + 1]) / 2 }));
+      }
+      if (vectorLines.length > 9) {
+        for (let s = 0; s <= vectorLines.length - 9; s++) {
+          const sl = vectorLines.slice(s, s + 9);
+          const step = (sl[8] - sl[0]) / 8;
+          if (Math.abs(step - defaultStep) <= defaultStep * 0.35 && sl.every((v, idx) => idx === 0 || Math.abs(v - sl[idx - 1] - step) <= step * 0.25)) {
+            return Array.from({ length: 8 }, (_, i) => ({ top: sl[i], bot: sl[i + 1], mid: (sl[i] + sl[i + 1]) / 2 }));
+          }
+        }
+      }
+      const step = anchors[7] > anchors[0] ? (anchors[7] - anchors[0]) / 7 : defaultStep;
+      return Array.from({ length: 8 }, (_, i) => {
+        const mid = isCenteredLabel ? anchors[i] - 1.5 : anchors[i] - step * 0.19;
+        return { top: mid - step / 2, bot: mid + step / 2, mid };
+      });
+    }
+
+    function bucketItemsByNearestRow(items, rowBounds) {
+      const buckets = Array.from({ length: 8 }, () => []);
+      const minB = rowBounds[0].top - 4, maxB = rowBounds[7].bot + 4;
+      for (const it of items) {
+        const cy = itemCenterY(it);
+        if (cy < minB || cy > maxB) continue;
+        let bestIdx = 0, bestDist = Infinity;
+        for (let i = 0; i < 8; i++) {
+          const d = Math.abs(cy - rowBounds[i].mid);
+          if (d < bestDist) { bestDist = d; bestIdx = i; }
+        }
+        if (bestDist <= (rowBounds[bestIdx].bot - rowBounds[bestIdx].top) * 0.72) buckets[bestIdx].push(it);
+      }
+      return buckets;
+    }
+
+    function collectFromRowBucket(bucket, xMin, xMax) {
+      const colW = Math.max(25, xMax - xMin);
+      const hits = bucket.filter((it) => { const cx = itemCenterX(it, colW); return cx >= xMin && cx <= xMax; }).sort((a, b) => (a.y - b.y) || (a.x - b.x));
+      return dedupeStrings(hits.map((h) => h.str));
+    }
+
+    async function lerPdfFr032(file) {
+      if (!window.pdfjsLib) {
+        showNotice('error', 'Biblioteca PDF.js não carregou. Verifique a conexão com a internet.');
+        return;
+      }
+      const btn = document.getElementById('btn-pick-pdf');
+      btn.textContent = 'Lendo PDF...';
+      btn.disabled = true;
+
+      try {
+        const buf = await file.arrayBuffer();
+        const pdfDoc = await window.pdfjsLib.getDocument({ data: new Uint8Array(buf), verbosity: 0 }).promise;
+        const baseW = 841.92, baseH = 595.32;
+        const pageItems = [], pageGrids = [], pageTexts = [];
+        const namedFields = {};
+
+        for (let p = 1; p <= pdfDoc.numPages; p++) {
+          const page = await pdfDoc.getPage(p);
+          const vp = page.getViewport({ scale: 1 });
+          const sx = baseW / (vp.width || baseW);
+          const sy = baseH / (vp.height || baseH);
+          const items = [];
+          const grid = await extractPageGrid(page, vp, sx, sy);
+
+          const tc = await page.getTextContent();
+          for (const it of tc.items) {
+            if (!it.str || !it.str.trim()) continue;
+            const tx = it.transform[4], ty = it.transform[5];
+            const [vx1, vy1] = vp.convertToViewportPoint(tx, ty);
+            const [vx2] = vp.convertToViewportPoint(tx + (it.width || 0), ty);
+            const h = (it.height || Math.hypot(it.transform[2], it.transform[3]) || 8) * sy;
+            items.push({ str: it.str.trim(), x: Math.min(vx1, vx2) * sx, x2: Math.max(vx1, vx2) * sx, y: vy1 * sy, h, source: 'text' });
+          }
+
+          const anns = await page.getAnnotations();
+          for (const ann of anns) {
+            let val = '';
+            if (typeof ann.fieldValue === 'string' && ann.fieldValue.trim()) val = ann.fieldValue.trim();
+            else if (ann.contentsObj && typeof ann.contentsObj.str === 'string' && ann.contentsObj.str.trim()) val = ann.contentsObj.str.trim();
+            else if (typeof ann.contents === 'string' && ann.contents.trim()) val = ann.contents.trim();
+            else if (ann.checkBox && ann.fieldValue && ann.fieldValue !== 'Off') val = 'X';
+
+            if (ann.fieldName && val && val !== 'Off') namedFields[ann.fieldName.toLowerCase()] = val;
+            if (val && val !== 'Off' && Array.isArray(ann.rect) && ann.rect.length === 4) {
+              const [vx1, vy1] = vp.convertToViewportPoint(ann.rect[0], ann.rect[1]);
+              const [vx2, vy2] = vp.convertToViewportPoint(ann.rect[2], ann.rect[3]);
+              const minY = Math.min(vy1, vy2) * sy, maxY = Math.max(vy1, vy2) * sy;
+              items.push({ str: val, x: Math.min(vx1, vx2) * sx, x2: Math.max(vx1, vx2) * sx, y: (minY + maxY) / 2, h: Math.max(6, maxY - minY), source: 'ann', fieldName: ann.fieldName || '' });
+            }
+          }
+
+          pageItems.push(items);
+          pageGrids.push(grid);
+          pageTexts.push([...items].sort((a, b) => (a.y - b.y) || (a.x - b.x)).map((i) => i.str).join('\n'));
+        }
+
+        let p1Idx = -1, p2Idx = -1;
+        pageTexts.forEach((txt, i) => {
+          const u = txt.toUpperCase();
+          if (u.includes('CASA DE TINTA') || u.includes('LOTE TINTA')) p2Idx = i;
+          else if (u.includes('POSIÇÃO') || u.includes('POSICAO') || u.includes('TAMBOR') || u.includes('ANILOX')) p1Idx = i;
+        });
+        if (p1Idx === -1 && p2Idx === -1) { p1Idx = 0; if (pdfDoc.numPages > 1) p2Idx = 1; }
+
+        const p1 = p1Idx >= 0 ? (pageItems[p1Idx] || []) : [];
+        const p2 = p2Idx >= 0 ? (pageItems[p2Idx] || []) : [];
+        const g1 = p1Idx >= 0 ? pageGrids[p1Idx] : { hSegs: [], vSegs: [] };
+        const g2 = p2Idx >= 0 ? pageGrids[p2Idx] : { hSegs: [], vSegs: [] };
+        const fromNamed = (...keys) => {
+          for (const [k, v] of Object.entries(namedFields)) {
+            if (keys.some((n) => k.includes(n))) return v;
+          }
+          return '';
+        };
+
+        const p1OpA = findAnchor(p1, /^O\.?P\.?\s*:?/i, 25, 130, 15, 180);
+        const p1CliA = findAnchor(p1, /^CLIENTE\s*:?/i, 25, 130, 120, 330);
+        const p1ItemA = findAnchor(p1, /^ITEM\s*:?/i, 25, 130, 240, 500);
+        const p1OperA = findAnchor(p1, /^OPERADOR\s*:?/i, 25, 130, 460, 760);
+
+        const p1HY = (p1CliA && p1CliA.y) || (p1OpA && p1OpA.y) || 63.8;
+        const p1HV = getVDividersAtY(g1, p1HY - 1);
+        const p1XS = (p1OpA && p1OperA && p1OperA.x > p1OpA.x) ? (p1OperA.x - p1OpA.x) / (603 - 44.5) : 1;
+        const p1XO = p1OpA ? p1OpA.x - 44.5 * p1XS : 0;
+        const mapX1 = (ox) => ox * p1XS + p1XO;
+
+        let x1OpS = p1OpA ? p1OpA.x - 2 : mapX1(43.1);
+        let x1CliS = p1CliA ? p1CliA.x - 2 : mapX1(207.0);
+        let x1ItemS = p1ItemA ? p1ItemA.x - 2 : mapX1(338.5);
+        let x1OperS = p1OperA ? p1OperA.x - 2 : mapX1(601.5);
+        let x1End = mapX1(798.9);
+        if (p1HV.length >= 5) {
+          x1OpS = p1HV[0]; x1CliS = p1HV[1]; x1ItemS = p1HV[2]; x1OperS = p1HV[3]; x1End = p1HV[p1HV.length - 1];
+        }
+        const p1HH = getHLinesBetween(g1, p1HY - 14, p1HY + 10, 300);
+        const p1HYMin = p1HH.length >= 2 ? p1HH[0] - 1 : p1HY - 9;
+        const p1HYMax = p1HH.length >= 2 ? p1HH[1] + 1 : p1HY + 6;
+
+        const p2CliA = findAnchor(p2, /^CLIENTE\s*:?/i, 20, 125, 15, 200);
+        const p2DataA = findAnchor(p2, /^DATA\s*:?/i, 20, 125, 150, 360);
+        const p2ProdA = findAnchor(p2, /^PRODUTO\s*:?/i, 20, 125, 310, 560);
+        const p2OpA = findAnchor(p2, /^O\.?P\.?\s*:?/i, 20, 125, 510, 770);
+        const p2TurnoA = findAnchor(p2, /^TURNO\s*:?/i, 45, 140, 15, 200);
+        const p2ImpA = findAnchor(p2, /^IMPRESSORA\s*:?/i, 45, 140, 150, 380);
+
+        const p2HY = (p2CliA && p2CliA.y) || (p2DataA && p2DataA.y) || 62.2;
+        const p2HV = getVDividersAtY(g2, p2HY - 1);
+        const p2XS = (p2CliA && p2OpA && p2OpA.x > p2CliA.x) ? (p2OpA.x - p2CliA.x) / (635.9 - 44.5) : 1;
+        const p2XO = p2CliA ? p2CliA.x - 44.5 * p2XS : 0;
+        const mapX2 = (ox) => ox * p2XS + p2XO;
+
+        let x2CliS = p2CliA ? p2CliA.x - 2 : mapX2(43.1);
+        let x2DataS = p2DataA ? p2DataA.x - 2 : mapX2(228.3);
+        let x2ProdS = p2ProdA ? p2ProdA.x - 2 : mapX2(404.2);
+        let x2OpS = p2OpA ? p2OpA.x - 2 : mapX2(634.4);
+        let x2End = mapX2(798.9);
+        if (p2HV.length >= 5) {
+          x2CliS = p2HV[0]; x2DataS = p2HV[1]; x2ProdS = p2HV[2]; x2OpS = p2HV[3]; x2End = p2HV[p2HV.length - 1];
+        }
+        const p2HH = getHLinesBetween(g2, p2HY - 14, p2HY + 10, 300);
+        const p2HYMin = p2HH.length >= 2 ? p2HH[0] - 1 : p2HY - 10;
+        const p2HYMax = p2HH.length >= 2 ? p2HH[1] + 1 : p2HY + 7;
+
+        const STOP_ITEM = /^(?:O\.?P\.?|CLIENTE|ITEM|PRODUTO|OPERADOR|DATA|TURNO|IMPRESSORA)\b/i;
+        const STOP_SPLIT = /\b(?:O\.?P\.?|CLIENTE|ITEM|PRODUTO|OPERADOR|DATA|TURNO|IMPRESSORA)\s*:/i;
+
+        const next = initialState();
+        next.op =
+          collectBox(p1, x1OpS, x1CliS - 0.5, p1HYMin, p1HYMax, [/^O\.?P\.?\s*:?/i]) ||
+          splitFieldFromLine(p1, /^O\.?P\.?\s*:?/i, STOP_ITEM, STOP_SPLIT, 25, 130, x1CliS) ||
+          collectBox(p2, x2OpS, x2End + 10, p2HYMin, p2HYMax, [/^O\.?P\.?\s*:?/i]) ||
+          splitFieldFromLine(p2, /^O\.?P\.?\s*:?/i, STOP_ITEM, STOP_SPLIT, 20, 125, x2End + 15) ||
+          fromNamed('op', 'ordem');
+
+        next.cliente =
+          collectBox(p1, x1CliS, x1ItemS - 0.5, p1HYMin, p1HYMax, [/^CLIENTE\s*:?/i]) ||
+          splitFieldFromLine(p1, /^CLIENTE\s*:?/i, STOP_ITEM, STOP_SPLIT, 25, 130, x1ItemS) ||
+          collectBox(p2, x2CliS, x2DataS - 0.5, p2HYMin, p2HYMax, [/^CLIENTE\s*:?/i]) ||
+          splitFieldFromLine(p2, /^CLIENTE\s*:?/i, STOP_ITEM, STOP_SPLIT, 20, 125, x2DataS) ||
+          fromNamed('cliente');
+
+        next.produto =
+          collectBox(p1, x1ItemS, x1OperS - 0.5, p1HYMin, p1HYMax, [/^ITEM\s*:?/i]) ||
+          splitFieldFromLine(p1, /^ITEM\s*:?/i, STOP_ITEM, STOP_SPLIT, 25, 130, x1OperS) ||
+          collectBox(p2, x2ProdS, x2OpS - 0.5, p2HYMin, p2HYMax, [/^PRODUTO\s*:?/i]) ||
+          splitFieldFromLine(p2, /^PRODUTO\s*:?/i, STOP_ITEM, STOP_SPLIT, 20, 125, x2OpS) ||
+          fromNamed('produto', 'item');
+
+        const operador =
+          collectBox(p1, x1OperS, x1End + 15, p1HYMin, p1HYMax, [/^OPERADOR\s*:?/i]) ||
+          splitFieldFromLine(p1, /^OPERADOR\s*:?/i, STOP_ITEM, STOP_SPLIT, 25, 130, x1End + 20) ||
+          fromNamed('operador');
+
+        const p2TY = (p2TurnoA && p2TurnoA.y) || 80;
+        const turno =
+          collectBox(p2, p2TurnoA ? p2TurnoA.x - 2 : x2CliS, p2ImpA ? p2ImpA.x - 0.5 : x2DataS, p2TY - 12, p2TY + 10, [/^TURNO\s*:?/i]) ||
+          splitFieldFromLine(p2, /^TURNO\s*:?/i, STOP_ITEM, STOP_SPLIT, 45, 140, p2ImpA ? p2ImpA.x : x2DataS) ||
+          fromNamed('turno');
+
+        const horA = findAnchor(p1, /^HOR[ÁA]RIO$/i, 190, 265, 140, 280);
+        const data1A = findAnchor(p1, /^DATA$/i, 200, 280, 140, 280);
+        const horY = (horA && horA.y) || 222.5;
+        const data1Y = (data1A && data1A.y) || 233.6;
+
+        const dataPdf =
+          collectBox(p2, x2DataS, x2ProdS - 0.5, p2HYMin, p2HYMax, [/^DATA\s*:?/i]) ||
+          splitFieldFromLine(p2, /^DATA\s*:?/i, STOP_ITEM, STOP_SPLIT, 20, 125, x2ProdS) ||
+          collectBox(p1, mapX1(272.7), mapX1(338.5), data1Y - 8, data1Y + 5, [/^DATA\s*:?/i]) ||
+          collectBox(p1, mapX1(272.7), x1End + 10, data1Y - 8, data1Y + 5, [/^DATA\s*:?/i]) ||
+          fromNamed('data');
+        if (dataPdf) next.data = dataPdf;
+
+        next.hora =
+          collectBox(p1, mapX1(272.7), mapX1(338.5), horY - 8, horY + 5, [/^HOR[ÁA]RIO\s*:?/i]) ||
+          collectBox(p1, mapX1(272.7), x1End + 10, horY - 8, horY + 5, [/^HOR[ÁA]RIO\s*:?/i]) ||
+          fromNamed('hora', 'horario');
+        if (next.hora) next.tempoAcerto[0].inicio = next.hora;
+
+        let imp = fromNamed('impressora');
+        if (!imp) {
+          const impRowY = p1HY + 11;
+          if (hasMark(p1, mapX1(43), mapX1(150), impRowY - 8, impRowY + 7) || hasMark(p2, mapX2(335), mapX2(365), p2TY - 10, p2TY + 8)) {
+            imp = 'COMEXI GRANDES FORMATOS';
+          } else if (hasMark(p1, mapX1(151), mapX1(272), impRowY - 8, impRowY + 7) || hasMark(p1, mapX1(273), mapX1(437), impRowY - 8, impRowY + 7) || hasMark(p2, mapX2(398), mapX2(536), p2TY - 10, p2TY + 8)) {
+            imp = 'COMEXI FLEXOTEC';
+          } else if (hasMark(p2, mapX2(270), mapX2(335), p2TY - 10, p2TY + 8)) {
+            imp = 'CARNEVALLI';
+          }
+        }
+        next.impressoraNo = imp;
+
+        const np = fromNamed('processo').toUpperCase();
+        if (np.includes('INT')) next.processo = 'INTERNO';
+        else if (np.includes('EXT')) next.processo = 'EXTERNO';
+        else {
+          const impRowY = p1HY + 11;
+          if (hasMark(p1, mapX1(503), mapX1(634), impRowY - 8, impRowY + 7)) next.processo = 'INTERNO';
+          else if (hasMark(p1, mapX1(635), mapX1(799), impRowY - 8, impRowY + 7)) next.processo = 'EXTERNO';
+        }
+
+        const tamborA = findAnchor(p1, /^TAMBOR/i, 88, 130, 540, 680);
+        const entreA = findAnchor(p1, /^ENTRE CORES$/i, 100, 175, 540, 680);
+        const finalA = findAnchor(p1, /^FINAL$/i, 120, 195, 540, 680);
+        const calA = findAnchor(p1, /^CALANDRA$/i, 140, 215, 540, 680);
+        const velA = findAnchor(p1, /^VELOC/i, 165, 240, 540, 680);
+
+        const valXMin = mapX1(667.4), valXMax = x1End + 10;
+        const tempCenters = [
+          { key: 'tambor', y: ((tamborA && tamborA.y) || 106.6) - 2 },
+          { key: 'entreCores', y: ((entreA && entreA.y) || 128.7) - 2 },
+          { key: 'final', y: ((finalA && finalA.y) || 150.7) - 2 },
+          { key: 'calandra', y: ((calA && calA.y) || 172.8) - 2 },
+          { key: 'velocidade', y: ((velA && velA.y) || 194.9) - 2 }
+        ];
+        const tempVals = { tambor: [], entreCores: [], final: [], calandra: [], velocidade: [] };
+        for (const it of p1) {
+          const cx = itemCenterX(it, valXMax - valXMin);
+          const cy = itemCenterY(it);
+          if (cx < valXMin || cx > valXMax || cy < tempCenters[0].y - 14 || cy > tempCenters[4].y + 14 || isNoise(it.str)) continue;
+          let bestK = 'entreCores', bestD = Infinity;
+          for (const tc of tempCenters) {
+            const d = Math.abs(cy - tc.y);
+            if (d < bestD) { bestD = d; bestK = tc.key; }
+          }
+          if (bestD <= 13) tempVals[bestK].push(it.str.trim());
+        }
+        next.temperaturas.entreCores = dedupeStrings(tempVals.entreCores) || fromNamed('entre_cores', 'entrecore');
+        next.temperaturas.final = dedupeStrings(tempVals.final) || fromNamed('secagem_final', 'final');
+        next.temperaturas.calandra = dedupeStrings(tempVals.calandra) || fromNamed('calandra');
+        next.velMaquina = dedupeStrings(tempVals.velocidade) || fromNamed('veloc', 'vel_');
+
+        const largA = findAnchor(p1, /^Largura do Filme/i, 260, 450, 30, 180);
+        const espA = findAnchor(p1, /^Espessura/i, 280, 470, 30, 180);
+        const assA = findAnchor(p1, /^ASSINATURA RESPONS[ÁA]VEL/i, 430, 595, 30, 290);
+        const camA = findAnchor(p1, /^CAMISA UTILIZADA/i, 160, 265, 30, 150);
+
+        const largY = (largA && largA.y) || 350.8;
+        const espY = (espA && espA.y) || 368.1;
+        const assY = (assA && assA.y) || 556.4;
+        const camY = (camA && camA.y) || 211.5;
+
+        const largura = collectBox(p1, mapX1(272.7), x1End + 10, largY - 9, largY + 6) || fromNamed('largura');
+        const espessura = collectBox(p1, mapX1(272.7), x1End + 10, espY - 9, espY + 6) || fromNamed('espessura');
+        next.assinaturaResponsavel =
+          collectBox(p1, mapX1(272.7), x1End + 10, assY - 12, assY + 8) ||
+          collectBox(p1, assA ? assA.x - 2 : mapX1(43.1), x1End + 10, assY - 12, assY + 8, [/^ASSINATURA RESPONS[ÁA]VEL PELA LIBERA[ÇC][ÃA]O BOBINAS\s*:?/i]) ||
+          fromNamed('assinatura');
+        const camisa = camA
+          ? (collectBox(p1, camA.x2 + 1, mapX1(380), camY - 8, camY + 6, [/^CAMISA UTILIZADA\s*:?/i]) ||
+             collectBox(p1, camA.x - 2, mapX1(380), camY - 8, camY + 6, [/^CAMISA UTILIZADA\s*:?/i]))
+          : '';
+
+        next.umidade = fromNamed('umidade');
+        next.temperatura = fromNamed('temperatura_ambiente', 'temp_ambiente');
+        next.substrato = fromNamed('substrato');
+        next.estrutura = fromNamed('estrutura');
+        next.gramatura = fromNamed('gramatura', 'adesivo');
+
+        const obsParts = [];
+        if (operador) obsParts.push('Operador: ' + operador);
+        if (turno) obsParts.push('Turno: ' + turno);
+        if (largura) obsParts.push('Largura: ' + largura);
+        if (espessura) obsParts.push('Espessura: ' + espessura);
+        if (camisa) obsParts.push('Camisa: ' + camisa);
+        next.observacoes = obsParts.join(' | ');
+
+        const p1DefaultY = [101.4, 112.5, 123.5, 134.5, 145.6, 156.6, 167.7, 178.7];
+        const p1RowAnchors = Array.from({ length: 8 }, (_, i) => {
+          const f = findAnchor(p1, new RegExp('^' + (i + 1) + '$'), 88, 200, mapX1(42), mapX1(78));
+          return f ? f.y : p1DefaultY[i];
+        });
+        const p1VecH = getHLinesBetween(g1, p1RowAnchors[0] - 14, p1RowAnchors[7] + 10, 450);
+        const p1Bounds = buildRowBounds(p1VecH, p1RowAnchors, 11.04, false);
+        const p1Buckets = bucketItemsByNearestRow(p1, p1Bounds);
+        const p1TV = getVDividersAtY(g1, p1Bounds[2].mid);
+        let p1CorMin = mapX1(77.8), p1AnxMin = mapX1(249.5), p1DupMin = mapX1(305.6), p1DenMin = mapX1(371.3), p1VisMin = mapX1(437.1), p1SecMin = mapX1(502.9), p1TmpMin = mapX1(568.6);
+        if (p1TV.length >= 9) {
+          const ci = p1TV.findIndex((x) => x > mapX1(65) && x < mapX1(120));
+          if (ci >= 1 && ci + 6 < p1TV.length) {
+            p1CorMin = p1TV[ci]; p1AnxMin = p1TV[ci + 1]; p1DupMin = p1TV[ci + 2]; p1DenMin = p1TV[ci + 3];
+            p1VisMin = p1TV[ci + 4]; p1SecMin = p1TV[ci + 5]; p1TmpMin = p1TV[ci + 6];
+          }
+        }
+
+        const p2DefaultY = [132.7, 187.9, 243.2, 298.4, 353.6, 408.8, 464.0, 519.2];
+        const p2RowAnchors = Array.from({ length: 8 }, (_, i) => {
+          const f = findAnchor(p2, new RegExp('^' + (i + 1) + '$'), 100, 546, mapX2(40), mapX2(65));
+          return f ? f.y : p2DefaultY[i];
+        });
+        const p2VecH = getHLinesBetween(g2, p2RowAnchors[0] - 35, p2RowAnchors[7] + 35, 450);
+        const p2Bounds = buildRowBounds(p2VecH, p2RowAnchors, 55.2, true);
+        const p2Buckets = bucketItemsByNearestRow(p2, p2Bounds);
+        const p2TV = getVDividersAtY(g2, p2Bounds[0].mid);
+        let p2CorMin = mapX2(62.0), p2ForMin = mapX2(100.6), p2LotMin = mapX2(150.7), p2DelMin = mapX2(272.7), p2VisMin = mapX2(404.2), p2SecMin = mapX2(470.0), p2R1VisMin = mapX2(535.8), p2R1SecMin = mapX2(601.5), p2R2VisMin = mapX2(667.3);
+        if (p2TV.length >= 11) {
+          const ci = p2TV.findIndex((x) => x > mapX2(55) && x < mapX2(80));
+          if (ci >= 1 && ci + 9 < p2TV.length) {
+            p2CorMin = p2TV[ci]; p2ForMin = p2TV[ci + 1]; p2LotMin = p2TV[ci + 2]; p2DelMin = p2TV[ci + 3];
+            p2VisMin = p2TV[ci + 5]; p2SecMin = p2TV[ci + 6]; p2R1VisMin = p2TV[ci + 7]; p2R1SecMin = p2TV[ci + 8]; p2R2VisMin = p2TV[ci + 9];
+          }
+        }
+
+        let stationsCount = 0;
+        for (let i = 0; i < 8; i++) {
+          const b1 = p1Buckets[i], b2 = p2Buckets[i];
+          const p1Cor = collectFromRowBucket(b1, p1CorMin, p1AnxMin - 0.5);
+          const p1Anx = collectFromRowBucket(b1, p1AnxMin, p1DupMin - 0.5);
+          const p1Df = collectFromRowBucket(b1, p1DupMin, p1DenMin - 0.5);
+          const p1Vis = collectFromRowBucket(b1, p1VisMin, p1SecMin - 0.5);
+          const p1Sec = collectFromRowBucket(b1, p1SecMin, p1TmpMin - 0.5);
+
+          const p2Cor = collectFromRowBucket(b2, p2CorMin, p2ForMin - 0.5);
+          const p2Lot = collectFromRowBucket(b2, p2LotMin, p2DelMin - 0.5);
+          const p2Vis = collectFromRowBucket(b2, p2VisMin, p2SecMin - 0.5) || collectFromRowBucket(b2, p2R1VisMin, p2R1SecMin - 0.5);
+          const p2Sec = collectFromRowBucket(b2, p2SecMin, p2R1VisMin - 0.5) || collectFromRowBucket(b2, p2R1SecMin, p2R2VisMin - 0.5);
+
+          const cor = p1Cor || p2Cor;
+          const visc = p2Vis || p1Vis;
+          const sec = p2Sec || p1Sec;
+          if (cor || p1Anx || p1Df || p2Lot || visc || sec) stationsCount++;
+          next.stations[i] = { numero: i + 1, cor, lote: p2Lot, viscosidade: visc, secagem: sec, anilox: p1Anx, fitaDuplaFace: p1Df, cliche: '' };
+        }
+
+        state = next;
+        renderRat();
+        salvar();
+
+        const filledCount = [next.op, next.cliente, next.produto, dataPdf, next.hora, next.impressoraNo, next.velMaquina, next.processo, next.temperaturas.entreCores, next.temperaturas.final, next.temperaturas.calandra, operador, turno, largura, espessura].filter(Boolean).length;
+        const meta = document.getElementById('upload-meta');
+        meta.textContent = `Arquivo: ${file.name} • ${pdfDoc.numPages} pág(s) • ${filledCount} campos e ${stationsCount} cor(es) extraídos`;
+        meta.style.display = 'inline-block';
+
+        if (filledCount === 0 && stationsCount === 0) {
+          showNotice('warning', 'PDF lido pelo PDF.js, mas nenhum campo preenchido em texto ou formulário foi detectado (o arquivo pode estar em branco ou escaneado como imagem).');
+        } else {
+          showNotice('success', `PDF "${file.name}" lido com PDF.js! FR-094 preenchido automaticamente.`);
+        }
+      } catch (err) {
+        showNotice('error', 'Erro ao ler o PDF com PDF.js: ' + (err && err.message ? err.message : err));
+      } finally {
+        btn.textContent = 'SELECIONAR PDF FR-032';
+        btn.disabled = false;
+      }
+    }
+
+    function imprimirRat() {
+      if (!String(state.op || '').trim() && !String(state.cliente || '').trim()) {
+        showNotice('error', 'Envie o PDF do FR-032 primeiro (ou preencha OP/Cliente) antes de salvar em PDF!');
+        return;
+      }
+      salvar();
+      window.print();
+    }
+
+    function baixarHTML() {
+      salvar();
+      const sheet = document.getElementById('rat-sheet');
+      const clone = sheet.cloneNode(true);
+      const origInputs = sheet.querySelectorAll('input');
+      const cloneInputs = clone.querySelectorAll('input');
+      origInputs.forEach((inp, idx) => cloneInputs[idx].setAttribute('value', inp.value));
+      const origTa = sheet.querySelectorAll('textarea');
+      const cloneTa = clone.querySelectorAll('textarea');
+      origTa.forEach((ta, idx) => { if (cloneTa[idx]) cloneTa[idx].textContent = ta.value; });
+
+      const opClean = (state.op || 'SEM_OP').trim().replace(/[^a-zA-Z0-9_-]/g, '_');
+      const docHtml = `<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<title>FR-094 OP ${esc(opClean)}</title>
+<style>
+  body { font-family: Arial, Helvetica, sans-serif; margin: 12px; color: #0f172a; }
+  .rat-table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 11px; }
+  .rat-table th, .rat-table td { border: 1px solid #0f172a; padding: 3px 5px; vertical-align: middle; overflow: hidden; }
+  .rat-th { background: #e2e8f0; font-size: 9px; font-weight: 800; text-align: center; }
+  .rat-banner { background: #f1f5f9; font-size: 10.5px; font-weight: 800; text-align: center; padding: 4px; }
+  .rat-inline { display: flex; align-items: center; gap: 5px; }
+  .rat-inline span { font-size: 10px; font-weight: 800; white-space: nowrap; }
+  .rat-input, textarea { width: 100%; border: none; background: transparent; color: #0f172a; font-size: 11px; font-weight: 600; padding: 3px 4px; font-family: inherit; }
+  .temp-split { display: grid; grid-template-columns: 72% 28%; align-items: stretch; }
+  .temp-label { background: #f8fafc; border-right: 1px solid #0f172a; padding: 3px; font-size: 8px; font-weight: 800; text-align: center; display: flex; align-items: center; justify-content: center; }
+  .motivo-cell { font-size: 9px; padding: 2px 5px; }
+  .chk-box { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 16px; border: 1px solid #0f172a; font-weight: 800; background: #fff; }
+  .credit-row { display: flex; justify-content: space-between; font-size: 9.5px; color: #64748b; margin-top: 6px; }
+  @page { size: 297mm 210mm; margin: 5mm; }
+</style>
+</head>
+<body>${clone.outerHTML}</body>
+</html>`;
+
+      const blob = new Blob([docHtml], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `FR-094_OP_${opClean}.html`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showNotice('success', `Arquivo FR-094_OP_${opClean}.html baixado com sucesso!`);
+    }
+
+    function limparTudo() {
+      state = initialState();
+      salvar();
+      renderRat();
+      document.getElementById('upload-meta').style.display = 'none';
+      showNotice('success', 'Relatório limpo. Envie um novo PDF do FR-032.');
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          const base = initialState();
+          state = {
+            ...base, ...parsed,
+            temperaturas: { ...base.temperaturas, ...(parsed.temperaturas || {}) },
+            stations: Array.isArray(parsed.stations) ? base.stations.map((s, i) => ({ ...s, ...(parsed.stations[i] || {}), numero: i + 1 })) : base.stations,
+            tempoAcerto: Array.isArray(parsed.tempoAcerto) ? base.tempoAcerto.map((t, i) => ({ ...t, ...(parsed.tempoAcerto[i] || {}) })) : base.tempoAcerto
+          };
+        }
+      } catch (_) {}
+      if (!String(state.data || '').trim()) state.data = todayBr();
+
+      document.querySelectorAll('[data-r]').forEach((el) => {
+        const key = el.getAttribute('data-r');
+        const sync = () => { state[key] = el.value; salvar(); };
+        el.addEventListener('input', sync);
+        el.addEventListener('change', sync);
+      });
+
+      const fileInput = document.getElementById('pdf-file-input');
+      fileInput.addEventListener('change', (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (f) lerPdfFr032(f);
+        e.target.value = '';
+      });
+
+      const dz = document.getElementById('drop-zone');
+      dz.addEventListener('dragover', (e) => { e.preventDefault(); dz.classList.add('dragover'); });
+      dz.addEventListener('dragleave', () => dz.classList.remove('dragover'));
+      dz.addEventListener('drop', (e) => {
+        e.preventDefault(); dz.classList.remove('dragover');
+        const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        if (f) lerPdfFr032(f);
+      });
+
+      renderRat();
+    });
+  </script>
 </body>
 </html>
