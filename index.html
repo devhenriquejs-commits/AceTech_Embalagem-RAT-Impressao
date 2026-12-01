@@ -131,7 +131,7 @@
       padding: 16px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(15,23,42,0.06);
     }
     .rat-wrap { overflow-x: auto; }
-    .rat-sheet { min-width: 900px; background: #fff; color: #0f172a; }
+    .rat-sheet { min-width: 960px; background: #fff; color: #0f172a; }
     .rat-table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 11px; }
     .rat-table th, .rat-table td {
       border: 1px solid #0f172a; padding: 3px 5px; vertical-align: middle; overflow: hidden;
@@ -147,22 +147,24 @@
     .rat-input:focus { background: #eff6ff; }
     .rat-editable { background: #fefce8; }
     .rat-editable:focus { background: #fef08a; }
-    .temp-split { display: grid; grid-template-columns: 72% 28%; align-items: stretch; width: 100%; }
-    .temp-label {
-      background: #f8fafc; border-right: 1px solid #0f172a; padding: 3px;
-      font-size: 8px; line-height: 1.1; font-weight: 800; text-align: center;
-      display: flex; align-items: center; justify-content: center; overflow: hidden;
-    }
-    .temp-val { display: flex; align-items: center; min-width: 0; }
     .motivo-cell { font-size: 9px; line-height: 1.15; padding: 2px 5px !important; }
     .credit-row {
       display: flex; justify-content: space-between; font-size: 9.5px; color: #64748b; margin-top: 6px;
     }
-    .chk-box {
-      display: inline-flex; align-items: center; justify-content: center;
-      width: 18px; height: 16px; border: 1px solid #0f172a; font-weight: 800; cursor: pointer;
-      background: #fff; padding: 0; font-size: 11px;
+    .tipo-grid {
+      display: grid; grid-template-columns: 16% 12% 30% 12% 30%; width: 100%; align-items: stretch;
     }
+    .tipo-lbl {
+      display: flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 800;
+      border-right: 1px solid #0f172a; padding: 2px;
+    }
+    .tipo-btn {
+      border: none; border-right: 1px solid #0f172a; background: transparent; padding: 3px 2px;
+      font-size: 9.5px; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center;
+      color: #0f172a;
+    }
+    .tipo-btn:last-child { border-right: none; }
+    .tipo-btn:hover { background: #f1f5f9; }
 
     /* Rodapé Fixo */
     .fixed-footer {
@@ -174,7 +176,7 @@
     }
     .footer-grid {
       max-width: 1280px; margin: 0 auto;
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
     }
     .foot-btn {
       min-height: 48px; padding: 10px 12px; border-radius: 10px; border: none;
@@ -184,7 +186,6 @@
     .btn-yellow { background: var(--ace-yellow); color: var(--ace-blue); border: 2px solid #d99400; }
     .btn-blue { background: var(--ace-blue); color: #fff; }
     .btn-green { background: var(--ace-green); color: #fff; }
-    .btn-gray { background: var(--ace-gray); color: #fff; }
 
     @media (max-width: 960px) {
       .footer-grid { grid-template-columns: 1fr 1fr; }
@@ -301,14 +302,17 @@
           <div id="rat-sheet" class="rat-sheet">
             <table class="rat-table">
               <colgroup>
-                <col style="width:5%" />
-                <col style="width:15%" />
-                <col style="width:13%" />
+                <col style="width:6%" />
+                <col style="width:14%" />
+                <col style="width:6%" />
                 <col style="width:11%" />
-                <col style="width:9%" />
-                <col style="width:17%" />
-                <col style="width:15%" />
-                <col style="width:15%" />
+                <col style="width:7%" />
+                <col style="width:7%" />
+                <col style="width:7%" />
+                <col style="width:6%" />
+                <col style="width:14%" />
+                <col style="width:11%" />
+                <col style="width:11%" />
               </colgroup>
               <tbody>
                 <tr>
@@ -324,50 +328,63 @@
                       </div>
                     </div>
                   </td>
-                  <td colspan="5" style="text-align:center;font-weight:800;font-size:14px;">
+                  <td colspan="7" style="text-align:center;font-weight:800;font-size:14px;">
                     RELATÓRIO DE ACOMPANHAMENTO TÉCNICO/OPERACIONAL
                   </td>
-                  <td class="mono" style="text-align:center;font-weight:800;">
+                  <td colspan="2" class="mono" style="text-align:center;font-weight:800;">
                     <div>FR - 094</div>
                     <div>Rev.00</div>
                   </td>
                 </tr>
                 <tr>
-                  <td colspan="6"><div class="rat-inline"><span>CLIENTE:</span><input id="r-cliente" class="rat-input" data-r="cliente" /></div></td>
-                  <td colspan="2"><div class="rat-inline"><span>DATA:</span><input id="r-data" class="rat-input mono" data-r="data" /></div></td>
+                  <td colspan="8"><div class="rat-inline"><span>CLIENTE:</span><input id="r-cliente" class="rat-input" data-r="cliente" /></div></td>
+                  <td colspan="3"><div class="rat-inline"><span>DATA:</span><input id="r-data" class="rat-input mono" data-r="data" /></div></td>
                 </tr>
                 <tr>
-                  <td colspan="6"><div class="rat-inline"><span>PRODUTO:</span><input id="r-produto" class="rat-input" data-r="produto" /></div></td>
-                  <td colspan="2"><div class="rat-inline"><span>OP:</span><input id="r-op" class="rat-input mono" data-r="op" /></div></td>
+                  <td colspan="8"><div class="rat-inline"><span>PRODUTO:</span><input id="r-produto" class="rat-input" data-r="produto" /></div></td>
+                  <td colspan="3"><div class="rat-inline"><span>OP:</span><input id="r-op" class="rat-input mono" data-r="op" /></div></td>
                 </tr>
-                <tr><td colspan="8" class="rat-banner">CONDIÇÕES AMBIENTAIS</td></tr>
+                <tr><td colspan="11" class="rat-banner">CONDIÇÕES AMBIENTAIS</td></tr>
                 <tr>
-                  <td colspan="2"><div class="rat-inline"><span>HORA:</span><input id="r-hora" class="rat-input mono" data-r="hora" /></div></td>
-                  <td colspan="3"><div class="rat-inline"><span>UMIDADE (%):</span><input id="r-umidade" class="rat-input mono" data-r="umidade" /></div></td>
-                  <td colspan="3"><div class="rat-inline"><span>TEMPERATURA (°C):</span><input id="r-temp" class="rat-input mono" data-r="temperatura" /></div></td>
+                  <td colspan="3"><div class="rat-inline"><span>HORA:</span><input id="r-hora" class="rat-input mono" data-r="hora" /></div></td>
+                  <td colspan="4"><div class="rat-inline"><span>UMIDADE RELATIVA (%):</span><input id="r-umidade" class="rat-input mono" data-r="umidade" /></div></td>
+                  <td colspan="4"><div class="rat-inline"><span>TEMPERATURA (°C):</span><input id="r-temp" class="rat-input mono" data-r="temperatura" /></div></td>
                 </tr>
-                <tr><td colspan="8" class="rat-banner">PROCESSO</td></tr>
+                <tr><td colspan="11" class="rat-banner">PROCESSO</td></tr>
                 <tr>
-                  <td colspan="5"><div class="rat-inline"><span>ESTRUTURA:</span><input id="r-estrutura" class="rat-input" data-r="estrutura" /></div></td>
-                  <td colspan="3"><div class="rat-inline"><span>VEL. MÁQUINA:</span><input id="r-vel" class="rat-input mono" data-r="velMaquina" /></div></td>
+                  <td colspan="6"><div class="rat-inline"><span>ESTRUTURA EMBALAGEM:</span><input id="r-estrutura" class="rat-input" data-r="estrutura" /></div></td>
+                  <td colspan="5"><div class="rat-inline"><span>VEL. MÁQUINA (M/MIN):</span><input id="r-vel" class="rat-input mono" data-r="velMaquina" /></div></td>
                 </tr>
                 <tr>
                   <td colspan="4"><div class="rat-inline"><span>IMPRESSORA Nº:</span><input id="r-impressora" class="rat-input" data-r="impressoraNo" /></div></td>
-                  <td colspan="4"><div class="rat-inline"><span>GRAMATURA:</span><input id="r-gramatura" class="rat-input" data-r="gramatura" /></div></td>
+                  <td colspan="3"><div class="rat-inline"><span>ADESIVO:</span><input id="r-adesivo" class="rat-input" data-r="adesivo" /></div></td>
+                  <td colspan="4"><div class="rat-inline"><span>GRAMATURA (g/m²):</span><input id="r-gramatura" class="rat-input mono" data-r="gramatura" /></div></td>
                 </tr>
                 <tr>
                   <td colspan="5"><div class="rat-inline"><span>SUBSTRATO:</span><input id="r-substrato" class="rat-input" data-r="substrato" /></div></td>
-                  <td colspan="3">
-                    <div style="display:flex;align-items:center;justify-content:space-between;font-size:10px;font-weight:800;">
-                      <span>PROCESSO:</span>
-                      <span><button type="button" id="r-chk-int" class="chk-box" onclick="toggleProcesso('INTERNO')"></button> INTERNO</span>
-                      <span><button type="button" id="r-chk-ext" class="chk-box" onclick="toggleProcesso('EXTERNO')"></button> EXTERNO</span>
+                  <td colspan="6" style="padding:0;">
+                    <div class="tipo-grid">
+                      <div class="tipo-lbl">TIPO DE</div>
+                      <button type="button" id="r-chk-int" class="tipo-btn" onclick="toggleProcesso('INTERNO')"></button>
+                      <button type="button" class="tipo-btn" onclick="toggleProcesso('INTERNO')">INTERNO</button>
+                      <button type="button" id="r-chk-ext" class="tipo-btn" onclick="toggleProcesso('EXTERNO')"></button>
+                      <button type="button" class="tipo-btn" onclick="toggleProcesso('EXTERNO')">EXTERNO</button>
                     </div>
                   </td>
                 </tr>
                 <tr class="rat-th">
-                  <th>Nº</th><th>COR</th><th>LOTE</th><th>VISCOSIDADE</th><th>SECAGEM</th><th>ANILOX</th><th>FITA DUPLA FACE</th>
-                  <th style="background:#fef3c7;">CLICHÊ</th>
+                  <th rowspan="2">Nº</th>
+                  <th rowspan="2">COR</th>
+                  <th rowspan="2">LOTE</th>
+                  <th rowspan="2">VISCOSIDADE</th>
+                  <th rowspan="2">SECAGEM</th>
+                  <th colspan="3">ANILOX</th>
+                  <th rowspan="2">FITA DUPLA FACE</th>
+                  <th colspan="2" style="background:#fef3c7;">CLICHÊ</th>
+                </tr>
+                <tr class="rat-th">
+                  <th>Código</th><th>Linhas</th><th>BCM</th>
+                  <th style="background:#fef3c7;">Espessura</th><th style="background:#fef3c7;">Linhas</th>
                 </tr>
               </tbody>
               <tbody id="r-stations-body"></tbody>
@@ -391,9 +408,6 @@
       </button>
       <button type="button" class="foot-btn btn-green" onclick="imprimirRat()">
         IMPRIMIR / SALVAR PDF DO FR-094
-      </button>
-      <button type="button" class="foot-btn btn-gray" onclick="baixarHTML()">
-        BAIXAR FR-094 EM ARQUIVO
       </button>
       <button type="button" class="foot-btn btn-blue" onclick="limparTudo()">
         LIMPAR
@@ -445,15 +459,16 @@
     function initialState() {
       return {
         cliente: '', data: todayBr(), produto: '', op: '', hora: '',
-        umidade: '', temperatura: '', impressoraNo: '', gramatura: '',
+        umidade: '', temperatura: '', impressoraNo: '', adesivo: '', gramatura: '',
         velMaquina: '', processo: '', substrato: '', estrutura: '',
         temperaturas: { entreCores: '', final: '', calandra: '', bobina: '', verso: '' },
-        stations: Array.from({ length: 10 }, (_, i) => ({
-          numero: i + 1, cor: '', lote: '', viscosidade: '', secagem: '', anilox: '', fitaDuplaFace: '', cliche: ''
+        stations: Array.from({ length: 9 }, (_, i) => ({
+          numero: i + 1, cor: '', lote: '', viscosidade: '', secagem: '',
+          aniloxCodigo: '', aniloxLinhas: '', aniloxBcm: '',
+          fitaDuplaFace: '', clicheEspessura: '', clicheLinhas: ''
         })),
         tempoAcerto: Array.from({ length: 4 }, () => ({ inicio: '', termino: '', codMotivo: '' })),
-        observacoes: '',
-        assinaturaResponsavel: ''
+        observacoes: ''
       };
     }
 
@@ -532,16 +547,19 @@
       document.getElementById('r-chk-int').textContent = state.processo === 'INTERNO' ? 'X' : '';
       document.getElementById('r-chk-ext').textContent = state.processo === 'EXTERNO' ? 'X' : '';
 
-      document.getElementById('r-stations-body').innerHTML = state.stations.map((st, idx) => `
+      document.getElementById('r-stations-body').innerHTML = state.stations.slice(0, 9).map((st, idx) => `
         <tr>
           <td class="mono" style="text-align:center;font-weight:800;">${st.numero}</td>
           <td><input class="rat-input" value="${esc(st.cor)}" oninput="state.stations[${idx}].cor=this.value;salvar()" /></td>
-          <td><input class="rat-input mono" value="${esc(st.lote)}" oninput="state.stations[${idx}].lote=this.value;salvar()" /></td>
+          <td><input class="rat-input mono" style="text-align:center;" value="${esc(st.lote)}" oninput="state.stations[${idx}].lote=this.value;salvar()" /></td>
           <td><input class="rat-input mono" style="text-align:center;" value="${esc(st.viscosidade)}" oninput="state.stations[${idx}].viscosidade=this.value;salvar()" /></td>
           <td><input class="rat-input mono" style="text-align:center;" value="${esc(st.secagem)}" oninput="state.stations[${idx}].secagem=this.value;salvar()" /></td>
-          <td><input class="rat-input mono" style="text-align:center;" value="${esc(st.anilox)}" oninput="state.stations[${idx}].anilox=this.value;salvar()" /></td>
+          <td><input class="rat-input mono" style="text-align:center;" value="${esc(st.aniloxCodigo)}" oninput="state.stations[${idx}].aniloxCodigo=this.value;salvar()" /></td>
+          <td><input class="rat-input mono" style="text-align:center;" value="${esc(st.aniloxLinhas)}" oninput="state.stations[${idx}].aniloxLinhas=this.value;salvar()" /></td>
+          <td><input class="rat-input mono" style="text-align:center;" value="${esc(st.aniloxBcm)}" oninput="state.stations[${idx}].aniloxBcm=this.value;salvar()" /></td>
           <td><input class="rat-input" value="${esc(st.fitaDuplaFace)}" oninput="state.stations[${idx}].fitaDuplaFace=this.value;salvar()" /></td>
-          <td class="rat-editable"><input class="rat-input mono" style="text-align:center;" value="${esc(st.cliche)}" placeholder="Clichê" oninput="state.stations[${idx}].cliche=this.value;salvar()" /></td>
+          <td class="rat-editable"><input class="rat-input mono" style="text-align:center;" value="${esc(st.clicheEspessura)}" oninput="state.stations[${idx}].clicheEspessura=this.value;salvar()" /></td>
+          <td class="rat-editable"><input class="rat-input mono" style="text-align:center;" value="${esc(st.clicheLinhas)}" oninput="state.stations[${idx}].clicheLinhas=this.value;salvar()" /></td>
         </tr>
       `).join('');
 
@@ -553,46 +571,39 @@
         ['VERSO', 'verso']
       ];
 
-      let bHtml = `<tr class="rat-th"><th colspan="2">TEMPERATURAS (°C)</th><th colspan="5">CONTROLE DO TEMPO DE ACERTO</th><th>CÓDIGOS/MOTIVOS</th></tr>`;
+      let bHtml = `<tr class="rat-th"><th colspan="3">TEMPERATURAS (°C)</th><th colspan="6">CONTROLE DO TEMPO DE ACERTO</th><th colspan="2">CÓDIGOS/MOTIVOS</th></tr>`;
       temps.forEach(([lbl, key], i) => {
         let tempoCells = '';
         if (i === 0) {
-          tempoCells = `<td colspan="2" class="rat-th">INÍCIO</td><td colspan="2" class="rat-th">TÉRMINO</td><td class="rat-th" style="background:#fef3c7;">CÓD/MOTIVO</td>`;
+          tempoCells = `<td colspan="2" class="rat-th">INÍCIO</td><td colspan="3" class="rat-th">TÉRMINO</td><td class="rat-th" style="background:#fef3c7;">CÓD MOTIVO</td>`;
         } else {
           const rIdx = i - 1;
           const item = state.tempoAcerto[rIdx] || { inicio: '', termino: '', codMotivo: '' };
           tempoCells = `
             <td colspan="2"><input class="rat-input mono" style="text-align:center;" value="${esc(item.inicio)}" oninput="state.tempoAcerto[${rIdx}].inicio=this.value;salvar()" /></td>
-            <td colspan="2"><input class="rat-input mono" style="text-align:center;" value="${esc(item.termino)}" oninput="state.tempoAcerto[${rIdx}].termino=this.value;salvar()" /></td>
+            <td colspan="3"><input class="rat-input mono" style="text-align:center;" value="${esc(item.termino)}" oninput="state.tempoAcerto[${rIdx}].termino=this.value;salvar()" /></td>
             <td class="rat-editable"><input class="rat-input mono" style="text-align:center;font-weight:800;" value="${esc(item.codMotivo)}" placeholder="1 a 9" oninput="state.tempoAcerto[${rIdx}].codMotivo=this.value;salvar()" /></td>
           `;
         }
         bHtml += `<tr>
-          <td colspan="2" style="padding:0;"><div class="temp-split"><div class="temp-label">${lbl}</div><div class="temp-val"><input class="rat-input mono" style="text-align:center;" value="${esc(state.temperaturas[key])}" oninput="state.temperaturas.${key}=this.value;salvar()" /></div></div></td>
+          <td colspan="2" style="background:#f8fafc;text-align:center;font-size:9px;font-weight:800;">${lbl}</td>
+          <td><input class="rat-input mono" style="text-align:center;" value="${esc(state.temperaturas[key])}" oninput="state.temperaturas.${key}=this.value;salvar()" /></td>
           ${tempoCells}
-          <td class="motivo-cell">${MOTIVOS[i]}</td>
+          <td colspan="2" class="motivo-cell">${MOTIVOS[i]}</td>
         </tr>`;
       });
 
       bHtml += `
         <tr>
-          <td colspan="7" rowspan="4" style="vertical-align:top;padding:5px 7px;">
+          <td colspan="9" rowspan="4" style="vertical-align:top;padding:5px 7px;">
             <div style="font-size:10px;font-weight:800;">Observações:</div>
             <textarea rows="3" style="width:100%;border:none;background:transparent;resize:none;font-size:10.5px;line-height:1.35;margin-top:3px;outline:none;" oninput="state.observacoes=this.value;salvar()">${esc(state.observacoes)}</textarea>
           </td>
-          <td class="motivo-cell">${MOTIVOS[5]}</td>
+          <td colspan="2" class="motivo-cell">${MOTIVOS[5]}</td>
         </tr>
-        <tr><td class="motivo-cell">${MOTIVOS[6]}</td></tr>
-        <tr><td class="motivo-cell">${MOTIVOS[7]}</td></tr>
-        <tr><td class="motivo-cell">${MOTIVOS[8]}</td></tr>
-        <tr>
-          <td colspan="8" style="padding:6px 8px;">
-            <div class="rat-inline">
-              <span>ASSINATURA RESPONSÁVEL:</span>
-              <input class="rat-input" style="border-bottom:1px solid #94a3b8;max-width:420px;" value="${esc(state.assinaturaResponsavel)}" placeholder="Nome / Assinatura" oninput="state.assinaturaResponsavel=this.value;salvar()" />
-            </div>
-          </td>
-        </tr>
+        <tr><td colspan="2" class="motivo-cell">${MOTIVOS[6]}</td></tr>
+        <tr><td colspan="2" class="motivo-cell">${MOTIVOS[7]}</td></tr>
+        <tr><td colspan="2" class="motivo-cell">${MOTIVOS[8]}</td></tr>
       `;
       document.getElementById('r-bottom-body').innerHTML = bHtml;
     }
@@ -887,34 +898,34 @@
 
         const next = initialState();
         next.op =
-          collectBox(p1, x1OpS, x1CliS - 0.5, p1HYMin, p1HYMax, [/^O\.?P\.?\s*:?/i]) ||
+          collectBox(p1, x1OpS, x1CliS - 0.5, p1HYMin, p1HYMax, [/^(?:O\.?P\.?\s*:|O\.?P\.?(?=\s|$))/i]) ||
           splitFieldFromLine(p1, /^O\.?P\.?\s*:?/i, STOP_ITEM, STOP_SPLIT, 25, 130, x1CliS) ||
-          collectBox(p2, x2OpS, x2End + 10, p2HYMin, p2HYMax, [/^O\.?P\.?\s*:?/i]) ||
+          collectBox(p2, x2OpS, x2End + 10, p2HYMin, p2HYMax, [/^(?:O\.?P\.?\s*:|O\.?P\.?(?=\s|$))/i]) ||
           splitFieldFromLine(p2, /^O\.?P\.?\s*:?/i, STOP_ITEM, STOP_SPLIT, 20, 125, x2End + 15) ||
           fromNamed('op', 'ordem');
 
         next.cliente =
-          collectBox(p1, x1CliS, x1ItemS - 0.5, p1HYMin, p1HYMax, [/^CLIENTE\s*:?/i]) ||
+          collectBox(p1, x1CliS, x1ItemS - 0.5, p1HYMin, p1HYMax, [/^CLIENTE\s*(?::|(?=\s|$))/i]) ||
           splitFieldFromLine(p1, /^CLIENTE\s*:?/i, STOP_ITEM, STOP_SPLIT, 25, 130, x1ItemS) ||
-          collectBox(p2, x2CliS, x2DataS - 0.5, p2HYMin, p2HYMax, [/^CLIENTE\s*:?/i]) ||
+          collectBox(p2, x2CliS, x2DataS - 0.5, p2HYMin, p2HYMax, [/^CLIENTE\s*(?::|(?=\s|$))/i]) ||
           splitFieldFromLine(p2, /^CLIENTE\s*:?/i, STOP_ITEM, STOP_SPLIT, 20, 125, x2DataS) ||
           fromNamed('cliente');
 
         next.produto =
-          collectBox(p1, x1ItemS, x1OperS - 0.5, p1HYMin, p1HYMax, [/^ITEM\s*:?/i]) ||
+          collectBox(p1, x1ItemS, x1OperS - 0.5, p1HYMin, p1HYMax, [/^ITEM\s*(?::|(?=\s|$))/i]) ||
           splitFieldFromLine(p1, /^ITEM\s*:?/i, STOP_ITEM, STOP_SPLIT, 25, 130, x1OperS) ||
-          collectBox(p2, x2ProdS, x2OpS - 0.5, p2HYMin, p2HYMax, [/^PRODUTO\s*:?/i]) ||
+          collectBox(p2, x2ProdS, x2OpS - 0.5, p2HYMin, p2HYMax, [/^PRODUTO\s*(?::|(?=\s|$))/i]) ||
           splitFieldFromLine(p2, /^PRODUTO\s*:?/i, STOP_ITEM, STOP_SPLIT, 20, 125, x2OpS) ||
           fromNamed('produto', 'item');
 
         const operador =
-          collectBox(p1, x1OperS, x1End + 15, p1HYMin, p1HYMax, [/^OPERADOR\s*:?/i]) ||
+          collectBox(p1, x1OperS, x1End + 15, p1HYMin, p1HYMax, [/^OPERADOR\s*(?::|(?=\s|$))/i]) ||
           splitFieldFromLine(p1, /^OPERADOR\s*:?/i, STOP_ITEM, STOP_SPLIT, 25, 130, x1End + 20) ||
           fromNamed('operador');
 
         const p2TY = (p2TurnoA && p2TurnoA.y) || 80;
         const turno =
-          collectBox(p2, p2TurnoA ? p2TurnoA.x - 2 : x2CliS, p2ImpA ? p2ImpA.x - 0.5 : x2DataS, p2TY - 12, p2TY + 10, [/^TURNO\s*:?/i]) ||
+          collectBox(p2, p2TurnoA ? p2TurnoA.x - 2 : x2CliS, p2ImpA ? p2ImpA.x - 0.5 : x2DataS, p2TY - 12, p2TY + 10, [/^TURNO\s*(?::|(?=\s|$))/i]) ||
           splitFieldFromLine(p2, /^TURNO\s*:?/i, STOP_ITEM, STOP_SPLIT, 45, 140, p2ImpA ? p2ImpA.x : x2DataS) ||
           fromNamed('turno');
 
@@ -924,16 +935,16 @@
         const data1Y = (data1A && data1A.y) || 233.6;
 
         const dataPdf =
-          collectBox(p2, x2DataS, x2ProdS - 0.5, p2HYMin, p2HYMax, [/^DATA\s*:?/i]) ||
+          collectBox(p2, x2DataS, x2ProdS - 0.5, p2HYMin, p2HYMax, [/^DATA\s*(?::|(?=\s|$))/i]) ||
           splitFieldFromLine(p2, /^DATA\s*:?/i, STOP_ITEM, STOP_SPLIT, 20, 125, x2ProdS) ||
-          collectBox(p1, mapX1(272.7), mapX1(338.5), data1Y - 8, data1Y + 5, [/^DATA\s*:?/i]) ||
-          collectBox(p1, mapX1(272.7), x1End + 10, data1Y - 8, data1Y + 5, [/^DATA\s*:?/i]) ||
+          collectBox(p1, mapX1(272.7), mapX1(338.5), data1Y - 8, data1Y + 5, [/^DATA\s*(?::|(?=\s|$))/i]) ||
+          collectBox(p1, mapX1(272.7), x1End + 10, data1Y - 8, data1Y + 5, [/^DATA\s*(?::|(?=\s|$))/i]) ||
           fromNamed('data');
         if (dataPdf) next.data = dataPdf;
 
         next.hora =
-          collectBox(p1, mapX1(272.7), mapX1(338.5), horY - 8, horY + 5, [/^HOR[ÁA]RIO\s*:?/i]) ||
-          collectBox(p1, mapX1(272.7), x1End + 10, horY - 8, horY + 5, [/^HOR[ÁA]RIO\s*:?/i]) ||
+          collectBox(p1, mapX1(272.7), mapX1(338.5), horY - 8, horY + 5, [/^HOR[ÁA]RIO\s*(?::|(?=\s|$))/i]) ||
+          collectBox(p1, mapX1(272.7), x1End + 10, horY - 8, horY + 5, [/^HOR[ÁA]RIO\s*(?::|(?=\s|$))/i]) ||
           fromNamed('hora', 'horario');
         if (next.hora) next.tempoAcerto[0].inicio = next.hora;
 
@@ -1002,7 +1013,7 @@
 
         const largura = collectBox(p1, mapX1(272.7), x1End + 10, largY - 9, largY + 6) || fromNamed('largura');
         const espessura = collectBox(p1, mapX1(272.7), x1End + 10, espY - 9, espY + 6) || fromNamed('espessura');
-        next.assinaturaResponsavel =
+        const assinaturaP1 =
           collectBox(p1, mapX1(272.7), x1End + 10, assY - 12, assY + 8) ||
           collectBox(p1, assA ? assA.x - 2 : mapX1(43.1), x1End + 10, assY - 12, assY + 8, [/^ASSINATURA RESPONS[ÁA]VEL PELA LIBERA[ÇC][ÃA]O BOBINAS\s*:?/i]) ||
           fromNamed('assinatura');
@@ -1015,7 +1026,8 @@
         next.temperatura = fromNamed('temperatura_ambiente', 'temp_ambiente');
         next.substrato = fromNamed('substrato');
         next.estrutura = fromNamed('estrutura');
-        next.gramatura = fromNamed('gramatura', 'adesivo');
+        next.adesivo = fromNamed('adesivo');
+        next.gramatura = fromNamed('gramatura');
 
         const obsParts = [];
         if (operador) obsParts.push('Operador: ' + operador);
@@ -1023,6 +1035,7 @@
         if (largura) obsParts.push('Largura: ' + largura);
         if (espessura) obsParts.push('Espessura: ' + espessura);
         if (camisa) obsParts.push('Camisa: ' + camisa);
+        if (assinaturaP1) obsParts.push('Responsável: ' + assinaturaP1);
         next.observacoes = obsParts.join(' | ');
 
         const p1DefaultY = [101.4, 112.5, 123.5, 134.5, 145.6, 156.6, 167.7, 178.7];
@@ -1052,13 +1065,27 @@
         const p2Bounds = buildRowBounds(p2VecH, p2RowAnchors, 55.2, true);
         const p2Buckets = bucketItemsByNearestRow(p2, p2Bounds);
         const p2TV = getVDividersAtY(g2, p2Bounds[0].mid);
-        let p2CorMin = mapX2(62.0), p2ForMin = mapX2(100.6), p2LotMin = mapX2(150.7), p2DelMin = mapX2(272.7), p2VisMin = mapX2(404.2), p2SecMin = mapX2(470.0), p2R1VisMin = mapX2(535.8), p2R1SecMin = mapX2(601.5), p2R2VisMin = mapX2(667.3);
+        let p2CorMin = mapX2(62.0), p2ForMin = mapX2(100.6), p2VisMin = mapX2(404.2), p2SecMin = mapX2(470.0), p2R1VisMin = mapX2(535.8), p2R1SecMin = mapX2(601.5), p2R2VisMin = mapX2(667.3);
         if (p2TV.length >= 11) {
           const ci = p2TV.findIndex((x) => x > mapX2(55) && x < mapX2(80));
           if (ci >= 1 && ci + 9 < p2TV.length) {
-            p2CorMin = p2TV[ci]; p2ForMin = p2TV[ci + 1]; p2LotMin = p2TV[ci + 2]; p2DelMin = p2TV[ci + 3];
+            p2CorMin = p2TV[ci]; p2ForMin = p2TV[ci + 1];
             p2VisMin = p2TV[ci + 5]; p2SecMin = p2TV[ci + 6]; p2R1VisMin = p2TV[ci + 7]; p2R1SecMin = p2TV[ci + 8]; p2R2VisMin = p2TV[ci + 9];
           }
+        }
+
+        function splitAnilox(raw) {
+          const clean = String(raw || '').trim();
+          if (!clean) return { codigo: '', linhas: '', bcm: '' };
+          const parts = clean.split(/\s*(?:\/(?![cC][mM]\b)|\|)\s*/).map((s) => s.trim()).filter(Boolean);
+          if (parts.length >= 3) return { codigo: parts[0], linhas: parts[1], bcm: parts[2] };
+          if (parts.length === 2) {
+            if (/^\d+(?:\s*l\/cm)?$/i.test(parts[0])) return { codigo: '', linhas: parts[0], bcm: parts[1] };
+            return { codigo: parts[0], linhas: parts[1], bcm: '' };
+          }
+          if (/bcm/i.test(clean)) return { codigo: '', linhas: '', bcm: clean };
+          if (/l\s*\/\s*cm|lin/i.test(clean)) return { codigo: '', linhas: clean, bcm: '' };
+          return { codigo: clean, linhas: '', bcm: '' };
         }
 
         let stationsCount = 0;
@@ -1071,15 +1098,19 @@
           const p1Sec = collectFromRowBucket(b1, p1SecMin, p1TmpMin - 0.5);
 
           const p2Cor = collectFromRowBucket(b2, p2CorMin, p2ForMin - 0.5);
-          const p2Lot = collectFromRowBucket(b2, p2LotMin, p2DelMin - 0.5);
           const p2Vis = collectFromRowBucket(b2, p2VisMin, p2SecMin - 0.5) || collectFromRowBucket(b2, p2R1VisMin, p2R1SecMin - 0.5);
           const p2Sec = collectFromRowBucket(b2, p2SecMin, p2R1VisMin - 0.5) || collectFromRowBucket(b2, p2R1SecMin, p2R2VisMin - 0.5);
 
           const cor = p1Cor || p2Cor;
           const visc = p2Vis || p1Vis;
           const sec = p2Sec || p1Sec;
-          if (cor || p1Anx || p1Df || p2Lot || visc || sec) stationsCount++;
-          next.stations[i] = { numero: i + 1, cor, lote: p2Lot, viscosidade: visc, secagem: sec, anilox: p1Anx, fitaDuplaFace: p1Df, cliche: '' };
+          if (cor || p1Anx || p1Df || visc || sec) stationsCount++;
+          const anx = splitAnilox(p1Anx);
+          next.stations[i] = {
+            numero: i + 1, cor, lote: '', viscosidade: visc, secagem: sec,
+            aniloxCodigo: anx.codigo, aniloxLinhas: anx.linhas, aniloxBcm: anx.bcm,
+            fitaDuplaFace: p1Df, clicheEspessura: '', clicheLinhas: ''
+          };
         }
 
         state = next;
@@ -1111,55 +1142,6 @@
       }
       salvar();
       window.print();
-    }
-
-    function baixarHTML() {
-      salvar();
-      const sheet = document.getElementById('rat-sheet');
-      const clone = sheet.cloneNode(true);
-      const origInputs = sheet.querySelectorAll('input');
-      const cloneInputs = clone.querySelectorAll('input');
-      origInputs.forEach((inp, idx) => cloneInputs[idx].setAttribute('value', inp.value));
-      const origTa = sheet.querySelectorAll('textarea');
-      const cloneTa = clone.querySelectorAll('textarea');
-      origTa.forEach((ta, idx) => { if (cloneTa[idx]) cloneTa[idx].textContent = ta.value; });
-
-      const opClean = (state.op || 'SEM_OP').trim().replace(/[^a-zA-Z0-9_-]/g, '_');
-      const docHtml = `<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-<meta charset="UTF-8" />
-<title>FR-094 OP ${esc(opClean)}</title>
-<style>
-  body { font-family: Arial, Helvetica, sans-serif; margin: 12px; color: #0f172a; }
-  .rat-table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 11px; }
-  .rat-table th, .rat-table td { border: 1px solid #0f172a; padding: 3px 5px; vertical-align: middle; overflow: hidden; }
-  .rat-th { background: #e2e8f0; font-size: 9px; font-weight: 800; text-align: center; }
-  .rat-banner { background: #f1f5f9; font-size: 10.5px; font-weight: 800; text-align: center; padding: 4px; }
-  .rat-inline { display: flex; align-items: center; gap: 5px; }
-  .rat-inline span { font-size: 10px; font-weight: 800; white-space: nowrap; }
-  .rat-input, textarea { width: 100%; border: none; background: transparent; color: #0f172a; font-size: 11px; font-weight: 600; padding: 3px 4px; font-family: inherit; }
-  .temp-split { display: grid; grid-template-columns: 72% 28%; align-items: stretch; }
-  .temp-label { background: #f8fafc; border-right: 1px solid #0f172a; padding: 3px; font-size: 8px; font-weight: 800; text-align: center; display: flex; align-items: center; justify-content: center; }
-  .motivo-cell { font-size: 9px; padding: 2px 5px; }
-  .chk-box { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 16px; border: 1px solid #0f172a; font-weight: 800; background: #fff; }
-  .credit-row { display: flex; justify-content: space-between; font-size: 9.5px; color: #64748b; margin-top: 6px; }
-  @page { size: 297mm 210mm; margin: 5mm; }
-</style>
-</head>
-<body>${clone.outerHTML}</body>
-</html>`;
-
-      const blob = new Blob([docHtml], { type: 'text/html;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `FR-094_OP_${opClean}.html`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      URL.revokeObjectURL(url);
-      showNotice('success', `Arquivo FR-094_OP_${opClean}.html baixado com sucesso!`);
     }
 
     function limparTudo() {
